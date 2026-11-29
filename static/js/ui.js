@@ -141,19 +141,37 @@ function sprout() {
     svg('path', { d: 'M1.5 12C3 9.4 6 8.6 9 8.6S15 9.4 16.5 12Z', fill: '#7a5530' }));
 }
 
+// Free feet's mark: two little webbed feet, like a penguin's, side by side,
+// the size of a yuzu with its leaf, stepping in turn (animated in app.css).
+// Each widens from a rounded heel to three pointed toes: the inner edge runs
+// nearly straight up to the inner toe, and the outer toe juts out sideways.
+// Drawn as the right foot; the left one is its mirror image.
+const WEBBED_FOOT = 'M1.75 7.4C3.4 7.3 4.6 5.2 4.8 3.3C4.86 2.7 4.88 2.1 4.85 1.5C4.25 1.8 3.75 2.2 3.4 2.75'
+  + 'C3.2 1.9 2.95 0.8 2.6 0.1C2.2 0.6 1.85 1.4 1.65 2.25C1.4 1.6 1 1 0.5 0.7'
+  + 'C0.3 1.8 0.25 3 0.3 4.6C0.35 6.5 0.85 7.45 1.75 7.4Z';
+
+export function freeFeetMark() {
+  const foot = (side, place) => svg('g', { class: `feet-print ${side}` },
+    svg('path', { d: WEBBED_FOOT, transform: place }));
+  return svg('svg', { class: 'free-feet', viewBox: '0 0 10 10', width: 10, height: 10, fill: 'var(--yuzu)', 'aria-hidden': 'true' },
+    foot('left', 'translate(4.95 1.3) scale(-1 1)'),
+    foot('right', 'translate(5.2 1.3)'));
+}
+
 // A grade as one to four little yuzu, plus its name unless `label` is false.
-// Warm-up, below them all, is a leaf sprouting instead.
-export function gradePips(grade, { label = true } = {}) {
+// Warm-up, below them all, is a leaf sprouting instead. A climb with free
+// feet gets its webbed feet after them.
+export function gradePips(grade, { label = true, freeFeet = false } = {}) {
   const level = GRADE_LEVEL[grade] || 0;
   const name = gradeLabel(grade);
   const v = gradeV(grade);
-  const full = `Grade: ${name}${v ? ` (${v})` : ''}`;
+  const full = `Grade: ${name}${v ? ` (${v})` : ''}${freeFeet ? ' · free feet' : ''}`;
   const pips = grade === 'warmup'
     ? h('span', { class: 'pips sprout-pips', 'aria-hidden': 'true' }, sprout())
     : h('span', { class: 'pips', 'aria-hidden': 'true' },
       [1, 2, 3, 4].map((i) => h('span', { class: `pip${i <= level ? ' on' : ''}${grade === 'project' && i === 4 ? ' project' : ''}` })));
   return h('span', { class: `grade grade-${grade}`, title: full, ...(label ? {} : { role: 'img', 'aria-label': full }) },
-    pips, label && h('span', { class: 'grade-label' }, name));
+    pips, freeFeet && freeFeetMark(), label && h('span', { class: 'grade-label' }, name));
 }
 
 // The mark on a climb you've sent: a slice of yuzu, its rind, pith and eight

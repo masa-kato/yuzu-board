@@ -183,10 +183,10 @@ Every call takes and returns JSON. An error is `{"error": "…"}` with status 40
 |---|---|
 | `GET /api/routes` | The climb list as families. Query: `q`, `scope` (`all`, `name`, `setter`, `fa`), `grade` (comma-separated), `hold_id`, `hide_sent_by`, `legacy=1`, `sort` (`set_date`, `grade`, `fa_date`, `ascents`, `sends`), `dir` (`asc`, `desc`), `me` |
 | `GET /api/routes/<id>?me=` | One climb with its family, ascents, circuits and `me`'s history on it |
-| `POST /api/routes` | A new climb: `name`, `grade`, `set_date`, `holds`, and optionally `parent_id`, `setter_id`, `notes`, `fa_climber_id` with `fa_date`, `draft_id` (publishing that draft deletes it) |
+| `POST /api/routes` | A new climb: `name`, `grade`, `set_date`, `holds`, and optionally `parent_id`, `setter_id`, `notes`, `free_feet` (any hold or the wall for feet; false by default), `fa_climber_id` with `fa_date`, `draft_id` (publishing that draft deletes it) |
 | `PUT /api/routes/<id>`; `DELETE /api/routes/<id>` | Changes or deletes a climb |
 | `POST /api/routes/<id>/draft` | Moves an unsent climb back to Drafts |
-| `GET, POST /api/drafts`; `GET, PUT, DELETE /api/drafts/<id>` | Drafts: the Set boulder form's fields and holds; name and set date may be blank |
+| `GET, POST /api/drafts`; `GET, PUT, DELETE /api/drafts/<id>` | Drafts: the Set boulder form's fields (`free_feet` too) and holds; name and set date may be blank |
 
 **Climbers and the logbook** (`logbook.py`)
 

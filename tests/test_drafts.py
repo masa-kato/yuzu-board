@@ -47,6 +47,7 @@ class DraftApiTest(ApiTestCase):
         self.assertEqual((updated["setter_name"], updated["saved_by_name"]), ("Sam", "Sam"))
         self.assertEqual(updated["holds"], [{"hold_id": 3, "role": "finish"}])
         self.assertEqual(updated["notes"], "")   # the form sends every field, so a dropped one clears
+        self.assertFalse(updated["free_feet"])
 
         self.call("delete", "/api/drafts/%d" % draft["id"])
         self.call("get", "/api/drafts/%d" % draft["id"], status=404)
@@ -89,7 +90,8 @@ class DraftApiTest(ApiTestCase):
         self.call("get", "/api/drafts/%d" % draft["id"], status=404)
 
     def test_publishing(self):
-        draft = self.draft(name="Velvet")
+        draft = self.draft(name="Velvet", free_feet=True)
+        self.assertTrue(draft["free_feet"])
         # A failed publish (no set date) leaves the draft.
         self.call("post", "/api/routes", {"name": "Velvet", "grade": "medium", "draft_id": draft["id"]}, 400)
         self.call("get", "/api/drafts/%d" % draft["id"])
@@ -106,7 +108,7 @@ class DraftApiTest(ApiTestCase):
         return self.call("post", "/api/routes/%d/draft" % route_id, {"saved_by": saved_by}, status)
 
     def test_climb_back_to_draft(self):
-        route = self.make_route("Velvet", setter_id=self.sam, notes="no matching",
+        route = self.make_route("Velvet", setter_id=self.sam, notes="no matching", free_feet=True,
                                 holds=[{"hold_id": 1, "role": "start"}, {"hold_id": 2, "role": "finish"}])
         circuit = self.call("post", "/api/circuits", {"name": "Warm-up", "route_ids": [route]})
         self.call("delete", "/api/holds/2")   # removed since: the draft keeps it all the same
@@ -116,6 +118,7 @@ class DraftApiTest(ApiTestCase):
         self.assertEqual((draft["name"], draft["grade"], draft["set_date"], draft["notes"]),
                          ("Velvet", "easy", "2026-09-01", "no matching"))
         self.assertEqual((draft["setter_name"], draft["saved_by_name"], draft["parent_id"]), ("Sam", "Alex", None))
+        self.assertTrue(draft["free_feet"])
         self.assertEqual(draft["holds"], [{"hold_id": 1, "role": "start"}, {"hold_id": 2, "role": "finish"}])
         # The climb is gone, and out of its circuit.
         self.call("get", "/api/routes/%d" % route, status=404)

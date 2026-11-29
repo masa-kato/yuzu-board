@@ -92,6 +92,9 @@ ROUTES = [
     ("Lazy Sunday", "easy", "Alex", 4, 4, 2, 5, True),
 ]
 
+# Climbs above where any hold, or the wall, will do for feet.
+FREE_FEET = {"Morning Fog", "Lazy Sunday"}
+
 VARIATIONS = [
     # parent, name, grade, setter, days ago set
     ("Crimson Gecko", "Sit Start", "medium", "Sam", 70),
@@ -174,8 +177,8 @@ def seed(db_path, reset=False, upload_dir=hold_images.DEFAULT_UPLOAD_DIR):
 
     def insert_route(name, grade, setter, set_days_ago, hold_list, parent_id=None):
         route_id = conn.execute(
-            "INSERT INTO routes (name, parent_id, grade, setter_id, set_date) VALUES (?, ?, ?, ?, ?)",
-            (name, parent_id, grade, climber_ids[setter], days_ago(set_days_ago)),
+            "INSERT INTO routes (name, parent_id, grade, setter_id, set_date, free_feet) VALUES (?, ?, ?, ?, ?, ?)",
+            (name, parent_id, grade, climber_ids[setter], days_ago(set_days_ago), int(name in FREE_FEET)),
         ).lastrowid
         conn.executemany(
             "INSERT INTO route_holds (route_id, hold_id, role) VALUES (?, ?, ?)",

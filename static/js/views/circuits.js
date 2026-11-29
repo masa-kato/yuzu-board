@@ -183,7 +183,7 @@ export async function renderDetail(root, ctx, { circuitId, adding = false }) {
       h('span', { class: 'route-name' }, label),
       route.sent_by_me && sentMark(14),
       !route.possible && impossibleTag(),
-      gradePips(route.grade, { label: false })),
+      gradePips(route.grade, { label: false, freeFeet: route.free_feet })),
       h('div', { class: 'circuit-row-actions' },
         h('button', { type: 'button', class: 'icon-btn', title: 'Move up', 'aria-label': `Move ${label} up`, dataset: { move: '-1' }, disabled: i === 0, onClick: () => move(i, -1) }, icon('arrow-up', { size: 15 })),
         h('button', { type: 'button', class: 'icon-btn', title: 'Move down', 'aria-label': `Move ${label} down`, dataset: { move: '1' }, disabled: i === last, onClick: () => move(i, 1) }, icon('arrow-down', { size: 15 })),
@@ -195,7 +195,7 @@ export async function renderDetail(root, ctx, { circuitId, adding = false }) {
     const at = circuit.routes.findIndex((r) => r.id === route.id);
     const added = at >= 0;
     return h('div', { class: `pick-row${route.possible ? '' : ' impossible'}`, dataset: { routeId: route.id }, title: removedTitle(route), ...previewOn(route) },
-      gradePips(route.grade, { label: false }),
+      gradePips(route.grade, { label: false, freeFeet: route.free_feet }),
       h('span', { class: 'route-name' }, route.display_name),
       route.sent_by_me && sentMark(14),
       !route.possible && impossibleTag(),

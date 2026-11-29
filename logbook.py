@@ -89,7 +89,7 @@ def climber_log(climber_id):
         SELECT ranked.id, ranked.route_id, ranked.climber_id, ranked.sent_date, ranked.comment,
                ranked.nth > 1 AS is_repeat,
                (ranked.nth = 1 AND r.fa_climber_id = ranked.climber_id) AS is_fa,
-               r.name, r.grade, r.parent_id, parent.name AS parent_name,
+               r.name, r.grade, r.free_feet, r.parent_id, parent.name AS parent_name,
                %s AS possible
         FROM ranked
         JOIN routes r ON r.id = ranked.route_id
@@ -103,11 +103,12 @@ def climber_log(climber_id):
         s["is_repeat"] = bool(s["is_repeat"])
         s["is_fa"] = bool(s["is_fa"])
         s["possible"] = bool(s["possible"])
+        s["free_feet"] = bool(s["free_feet"])
         s["display_name"] = display_name(s["name"], s["parent_name"])
     tries = db.rows(conn.execute(
         """
         SELECT t.id, t.route_id, t.climber_id, t.tried_date, t.note,
-               r.name, r.grade, r.parent_id, parent.name AS parent_name,
+               r.name, r.grade, r.free_feet, r.parent_id, parent.name AS parent_name,
                %s AS possible
         FROM tries t
         JOIN routes r ON r.id = t.route_id
@@ -119,6 +120,7 @@ def climber_log(climber_id):
     ))
     for t in tries:
         t["possible"] = bool(t["possible"])
+        t["free_feet"] = bool(t["free_feet"])
         t["display_name"] = display_name(t["name"], t["parent_name"])
     return jsonify({
         "climber": climber,

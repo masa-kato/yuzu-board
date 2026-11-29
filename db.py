@@ -37,6 +37,14 @@ VOLUME_COLUMNS = [
     ("faces", "TEXT NOT NULL DEFAULT '[]'"),
 ]
 
+# Columns added to `routes` and `drafts` later.
+ROUTE_COLUMNS = [
+    ("free_feet", "INTEGER NOT NULL DEFAULT 0"),
+]
+DRAFT_COLUMNS = [
+    ("free_feet", "INTEGER NOT NULL DEFAULT 0"),
+]
+
 OUTDOOR_CLIMB_COLUMNS = [
     ("prior_sessions", "INTEGER NOT NULL DEFAULT 0 CHECK (prior_sessions >= 0)"),
 ]
@@ -153,7 +161,8 @@ def widen_grades(conn):
 
 def migrate(conn):
     widen_grades(conn)
-    for table, columns in (("holds", HOLD_COLUMNS), ("volumes", VOLUME_COLUMNS), ("outdoor_climbs", OUTDOOR_CLIMB_COLUMNS)):
+    for table, columns in (("holds", HOLD_COLUMNS), ("volumes", VOLUME_COLUMNS), ("outdoor_climbs", OUTDOOR_CLIMB_COLUMNS),
+                           ("routes", ROUTE_COLUMNS), ("drafts", DRAFT_COLUMNS)):
         have = {r["name"] for r in conn.execute("PRAGMA table_info(%s)" % table)}
         for column, decl in columns:
             if column not in have:

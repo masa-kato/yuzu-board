@@ -1,6 +1,7 @@
 import { randomName } from '../names.js';
 import {
-  GRADES, ROLES, ROLE_LABELS, climberOptions, confirmDialog, field, fmtDate, gradePips, gradeV, h, icon, roleDot, today,
+  GRADES, ROLES, ROLE_LABELS, climberOptions, confirmDialog, field, fmtDate, freeFeetMark, gradePips, gradeV, h, icon, roleDot,
+  today,
 } from '../ui.js';
 
 const PALETTE = [...ROLES, 'erase'];
@@ -39,6 +40,8 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
   let activeRole = holds.size ? 'hand' : 'start';
   let fadeOthers = readFade();
   let grade = source?.grade || 'medium';
+  // A new variation starts with its problem's feet.
+  let freeFeet = !!source?.free_feet;
 
   // ---- hold palette ------------------------------------------------------
   const palette = h('div', { class: 'palette', role: 'group', 'aria-label': 'Hold type to paint' });
@@ -112,6 +115,7 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
     GRADES.map((g) => h('label', { class: `seg grade-${g}` },
       h('input', { type: 'radio', name: 'grade', value: g, checked: g === grade, onChange: () => (grade = g) }),
       h('span', { class: 'seg-grade' }, gradePips(g), h('span', { class: 'grade-v' }, gradeV(g))))));
+  const freeFeetBox = h('input', { type: 'checkbox', checked: freeFeet, onChange: () => (freeFeet = freeFeetBox.checked) });
   const setter = h('select', { class: 'input' },
     climberOptions(state.climbers, route || draft ? (route || draft).setter_id : state.me, '— unknown —'));
   const setDate = h('input', { type: 'date', class: 'input', required: true, value: (route || draft)?.set_date || today() });
@@ -125,6 +129,7 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
   function formData() {
     return {
       grade,
+      free_feet: freeFeet,
       setter_id: setter.value || null,
       set_date: setDate.value,
       notes: notes.value,
@@ -214,6 +219,8 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
       }, 'Clear all holds')),
     field(isVariation ? 'Variation name' : 'Route name', h('div', { class: 'input-with-button' }, name, dice)),
     field('Grade', gradeGroup),
+    h('label', { class: 'toggle free-feet-toggle' }, freeFeetBox, h('span', {}, 'Free feet'), freeFeetMark(),
+      h('span', { class: 'muted small' }, 'any hold, or the wall, for feet')),
     h('div', { class: 'grid-2' }, field('Setter', setter), field('Set on', setDate)),
     editing && h('fieldset', { class: 'fa-fields' },
       h('legend', {}, 'First ascent'),

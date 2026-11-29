@@ -1228,6 +1228,21 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
   72% { transform: rotate(-4deg); }
   82%, 100% { transform: none; }
 }
+/* Free feet (ui.js freeFeetMark): two webbed feet after the yuzu, the left
+   then the right lifting and stepping down again, as if walking in place.
+   Transforms only, like the sprout; with reduced motion they stand still. */
+.free-feet { display: block; flex: none; overflow: visible; }
+.grade > .free-feet { margin-left: -3px; }   /* about a yuzu's gap from the last one */
+.free-feet-toggle { align-self: flex-start; }   /* in Set boulder; only the words and box take a tap */
+.feet-print { transform-box: fill-box; transform-origin: 50% 100%; animation: feet-step 1.6s ease-in-out infinite; }
+.feet-print.left { --tilt: -8deg; }
+.feet-print.right { --tilt: 8deg; animation-delay: -0.8s; }
+@keyframes feet-step {
+  0%, 8% { transform: none; }
+  24% { transform: translateY(-1.6px) rotate(var(--tilt)) scale(0.92); opacity: 0.6; }
+  38% { transform: scale(1.04, 0.9); opacity: 1; }
+  48%, 100% { transform: none; }
+}
 
 .role-dot { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid var(--dot); }
 .role-start { --dot: var(--start); }
@@ -2776,7 +2791,7 @@ body.calendar-mode .board-pane { display: none; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .skeleton-line, .skeleton-block { animation: none; }
   .route-card.recent { animation: none; box-shadow: inset 0 0 0 2px var(--yuzu-line); }
-  .sprout-plant, .sprout-stem, .sprout-leaf { animation: none; }
+  .sprout-plant, .sprout-stem, .sprout-leaf, .feet-print { animation: none; }
   .pip.on, .pip.on::before { animation: none !important; }
   .celebrate { display: none; }
 }
