@@ -441,7 +441,7 @@ body.workout-mode .panel { grid-column: 1; grid-row: 1; }
   font-size: 12.5px;
 }
 .legend-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.legend-key > span:not(.readout) {
+.legend-key > :not(.readout) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -449,6 +449,13 @@ body.workout-mode .panel { grid-column: 1; grid-row: 1; }
   border-radius: var(--r-pill);
   background: rgb(var(--tint-rgb) / 0.04);
 }
+/* On Set boulder the roles are buttons that pick the hold type to paint
+   (editor.js), a little taller for a finger. */
+.legend-key > .key-role { border: 0; padding-block: 8px; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .legend-key > .key-role:hover { color: var(--text); background: rgb(var(--tint-rgb) / 0.08); }
+}
+.legend-key > .key-role.on { background: color-mix(in srgb, var(--dot) 16%, var(--surface-2)); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--dot); }
 /* the hovered hold's name, at the right end of the key. A zero flex basis keeps
    it out of line breaking, so a name never wraps the row (a long one is cut short). */
 .legend .readout {

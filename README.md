@@ -166,7 +166,7 @@ On phones this tab reads **Set**, so all the tabs fit on one row.
 
 ![Setting a new boulder: the painted holds ringed on the wall with the others faded, and the form on the right](docs/img/set-boulder.webp)
 
-- ① Choose a hold type and tap holds to paint them. Number keys 1–5 switch the type.
+- ① Choose a hold type and tap holds to paint them. Number keys 1–5 switch the type, and so does tapping a type in the key right under the wall (handy on a phone, zoomed in).
 - Painted holds get their role's ring (as on the route page) in place of the white border. Once a hold is painted, the others fade to half strength (and light up under the pointer), and so do the volumes' borders. ② **Fade other holds** (or **F**) switches the fading off and on; your choice is remembered in this browser.
 - ③ Give the route a name, roll 🎲 for one, or leave it blank to get a random name.
 - ④ Pick a grade: warm-up, easy, medium, hard, or project. Each has its rough V range under it (see [Grades](#grades)).

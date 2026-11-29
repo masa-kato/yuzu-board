@@ -43,8 +43,21 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
   // ---- hold palette ------------------------------------------------------
   const palette = h('div', { class: 'palette', role: 'group', 'aria-label': 'Hold type to paint' });
   const warning = h('p', { class: 'hint' });
+  // The key under the wall picks the type too (app.js setBoardKey), so on a
+  // phone it can be switched without scrolling down to the palette.
+  const keyButtons = ROLES.map((role, i) => h('button', {
+    type: 'button', class: `key-role role-${role}`, title: `Paint ${ROLE_LABELS[role].toLowerCase()} holds (key ${i + 1})`,
+    onClick: () => {
+      activeRole = role;
+      renderPalette();
+    },
+  }, h('i', { class: `ring ring-${role}` }), ROLE_LABELS[role]));
 
   function renderPalette() {
+    keyButtons.forEach((button, i) => {
+      button.classList.toggle('on', ROLES[i] === activeRole);
+      button.setAttribute('aria-pressed', String(ROLES[i] === activeRole));
+    });
     const counts = {};
     for (const role of holds.values()) counts[role] = (counts[role] || 0) + 1;
     palette.replaceChildren(...PALETTE.map((role, i) => h('button', {
@@ -213,6 +226,7 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
       h('button', { type: 'submit', class: 'btn btn-primary' }, editing ? 'Save changes' : 'Save route'))));
 
   board.setMode('edit');
+  ctx.setBoardKey(keyButtons);
   paint();
 
   // Number keys switch the paint type, and F the fading, while not typing in a field.

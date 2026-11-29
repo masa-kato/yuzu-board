@@ -116,6 +116,9 @@ const panel = document.getElementById('panel');
 const sidePane = document.getElementById('side-pane');
 const climberSelect = document.getElementById('climber-select');
 const holdReadout = document.getElementById('hold-readout');
+// The key under the board, and its usual roles (all but the readout).
+const boardKey = holdReadout.parentElement;
+const usualKey = [...boardKey.children].filter((el) => el !== holdReadout);
 const boardEl = document.getElementById('board');
 let board;
 let current = null;
@@ -319,6 +322,14 @@ window.addEventListener('homewall:unauthorized', async () => {
   render();
 });
 
+// The key under the board shows `items` in place of its roles (Set boulder's
+// buttons for the hold type to paint, editor.js), or with null the usual key.
+function setBoardKey(items) {
+  const shown = items || usualKey;
+  if (boardKey.firstElementChild === shown[0]) return;
+  boardKey.replaceChildren(...shown, holdReadout);
+}
+
 // Shared context handed to every view.
 const ctx = {
   state,
@@ -342,6 +353,7 @@ const ctx = {
   refreshColors,
   boardEl,
   sidePane,
+  setBoardKey,
   // Views call this before acting on behalf of "me"; nudges the user to pick someone.
   requireMe() {
     if (state.me) return state.me;
@@ -376,6 +388,7 @@ async function render() {
   // board keeps the old route until the new one is drawn over it; back on the
   // Climbs list, the climb just left stays on the board (climbs.js).
   board.reset({ keepRoute: currentView === 'route' && ['route', 'climbs', 'legacy'].includes(view) });
+  setBoardKey(null);
   const still = !!page.still && currentView === view;
   currentView = view;
   const nav = typeof page.nav === 'function' ? page.nav(params) : page.nav;

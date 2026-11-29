@@ -114,6 +114,7 @@ return {
 | `ctx.refreshHolds()`, `refreshVolumes()`, `refreshColors()`, `refreshClimbers()` | Fetch again into `state`, and redraw the board |
 | `ctx.savePrefs()` | Saves the filters in `state` to this browser |
 | `ctx.sidePane`, `ctx.boardEl` | The calendar's pane and the board's element |
+| `ctx.setBoardKey(items)` | Shows `items` in place of the roles in the key under the board (Set boulder's buttons for the hold type to paint); every page starts with the usual key |
 | `ctx.climberName(id)` | A climber's name |
 | `ctx.addClimber()` | Asks for a new climber's name and adds them |
 
