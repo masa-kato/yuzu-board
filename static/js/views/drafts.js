@@ -26,7 +26,7 @@ export async function render(root, ctx) {
         onMouseenter: preview, onMouseleave: unpreview, onFocus: preview, onBlur: unpreview,
       },
       h('div', { class: 'route-title' },
-        gradePips(d.grade, { label: false, freeFeet: d.free_feet }),
+        gradePips(d.grade, { label: false, climb: d }),
         d.name ? h('span', { class: 'route-name' }, d.name) : h('span', { class: 'route-name untitled' }, 'Untitled draft')),
       d.parent_id && h('div', { class: 'route-meta' }, `Variation of ${d.parent_name}`),
       h('div', { class: 'route-meta' }, d.saved_by_name ? `Saved by ${d.saved_by_name} · ${saved}` : `Saved ${saved}`),

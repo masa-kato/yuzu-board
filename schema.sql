@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS routes (
     fa_date        TEXT,
     notes          TEXT NOT NULL DEFAULT '',
     free_feet      INTEGER NOT NULL DEFAULT 0,   -- any hold, or the wall, for feet
+    no_matching    INTEGER NOT NULL DEFAULT 0,   -- both hands never on one hold
     created_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -67,6 +68,7 @@ CREATE TABLE IF NOT EXISTS drafts (
     set_date    TEXT,
     notes       TEXT NOT NULL DEFAULT '',
     free_feet   INTEGER NOT NULL DEFAULT 0,
+    no_matching INTEGER NOT NULL DEFAULT 0,
     saved_by    INTEGER REFERENCES climbers(id) ON DELETE SET NULL,
     created_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     updated_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))

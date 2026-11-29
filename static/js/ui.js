@@ -158,20 +158,45 @@ export function freeFeetMark() {
     foot('right', 'translate(5.2 1.3)'));
 }
 
+// No matching's mark: two little paws, a pad and three toe beans each, reach
+// for the same spot, and a red circle with a slash pops up between them and
+// knocks them back (animated in app.css). As tall as a yuzu, a bit wider.
+// Drawn as the left paw, its toes up and to the right, reaching in; the right
+// one is its mirror image.
+function paw(side, place) {
+  const toe = (deg) => {
+    const a = (deg * Math.PI) / 180;
+    return svg('circle', { cx: (2 + 1.95 * Math.cos(a)).toFixed(2), cy: (6.2 + 1.95 * Math.sin(a)).toFixed(2), r: 0.6 });
+  };
+  return svg('g', { class: `match-paw ${side}` },
+    svg('g', { transform: place }, svg('ellipse', { cx: 2, cy: 6.2, rx: 1.35, ry: 1.15 }), toe(-120), toe(-75), toe(-30)));
+}
+
+export function noMatchMark() {
+  return svg('svg', { class: 'no-match', viewBox: '0 0 14 10', width: 14, height: 10, fill: 'var(--yuzu)', 'aria-hidden': 'true' },
+    paw('left'),
+    paw('right', 'translate(14 0) scale(-1 1)'),
+    svg('g', { class: 'match-sign', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 0.8, 'stroke-linecap': 'round' },
+      svg('circle', { cx: 7, cy: 5, r: 2.1 }),
+      svg('path', { d: 'M5.52 3.52L8.48 6.48' })));
+}
+
 // A grade as one to four little yuzu, plus its name unless `label` is false.
-// Warm-up, below them all, is a leaf sprouting instead. A climb with free
-// feet gets its webbed feet after them.
-export function gradePips(grade, { label = true, freeFeet = false } = {}) {
+// Warm-up, below them all, is a leaf sprouting instead. Pass the `climb` and
+// its rules follow them: webbed feet for free feet, paws for no matching.
+export function gradePips(grade, { label = true, climb = null } = {}) {
   const level = GRADE_LEVEL[grade] || 0;
   const name = gradeLabel(grade);
   const v = gradeV(grade);
-  const full = `Grade: ${name}${v ? ` (${v})` : ''}${freeFeet ? ' · free feet' : ''}`;
+  const rules = `${climb?.free_feet ? ' · free feet' : ''}${climb?.no_matching ? ' · no matching' : ''}`;
+  const full = `Grade: ${name}${v ? ` (${v})` : ''}${rules}`;
   const pips = grade === 'warmup'
     ? h('span', { class: 'pips sprout-pips', 'aria-hidden': 'true' }, sprout())
     : h('span', { class: 'pips', 'aria-hidden': 'true' },
       [1, 2, 3, 4].map((i) => h('span', { class: `pip${i <= level ? ' on' : ''}${grade === 'project' && i === 4 ? ' project' : ''}` })));
   return h('span', { class: `grade grade-${grade}`, title: full, ...(label ? {} : { role: 'img', 'aria-label': full }) },
-    pips, freeFeet && freeFeetMark(), label && h('span', { class: 'grade-label' }, name));
+    pips, climb?.free_feet && freeFeetMark(), climb?.no_matching && noMatchMark(),
+    label && h('span', { class: 'grade-label' }, name));
 }
 
 // The mark on a climb you've sent: a slice of yuzu, its rind, pith and eight

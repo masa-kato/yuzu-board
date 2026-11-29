@@ -40,7 +40,7 @@ POSSIBLE_SQL = """NOT EXISTS (
     WHERE prh.route_id = r.id AND ph.removed_at IS NOT NULL)"""
 
 ROUTE_SELECT = """
-    SELECT r.id, r.name, r.parent_id, r.grade, r.set_date, r.notes, r.free_feet,
+    SELECT r.id, r.name, r.parent_id, r.grade, r.set_date, r.notes, r.free_feet, r.no_matching,
            r.setter_id, setter.name AS setter_name,
            r.fa_climber_id, fa.name AS fa_name, r.fa_date,
            parent.name AS parent_name,
@@ -60,6 +60,7 @@ def decorate(route):
     route["sent_by_me"] = bool(route.get("sent_by_me"))
     route["possible"] = bool(route.get("possible"))
     route["free_feet"] = bool(route.get("free_feet"))
+    route["no_matching"] = bool(route.get("no_matching"))
     return route
 
 
@@ -162,15 +163,16 @@ def route_fields(conn, data, partial):
         fields["fa_date"] = parse_date(data["fa_date"], "First ascent date") if data["fa_date"] else None
     if "notes" in data:
         fields["notes"] = (data.get("notes") or "").strip()
-    if "free_feet" in data:
-        fields["free_feet"] = 1 if data["free_feet"] else 0
+    for rule in ("free_feet", "no_matching"):
+        if rule in data:
+            fields[rule] = 1 if data[rule] else 0
     return fields
 
 
 # ---- drafts -------------------------------------------------------------------
 
 DRAFT_SELECT = """
-    SELECT d.id, d.name, d.parent_id, d.grade, d.setter_id, d.set_date, d.notes, d.free_feet,
+    SELECT d.id, d.name, d.parent_id, d.grade, d.setter_id, d.set_date, d.notes, d.free_feet, d.no_matching,
            d.saved_by, d.created_at, d.updated_at,
            parent.name AS parent_name, setter.name AS setter_name, saver.name AS saved_by_name
     FROM drafts d
@@ -182,7 +184,8 @@ DRAFT_SELECT = """
 
 def serialize_drafts(conn, drafts):
     """Each draft with its holds, as [{hold_id, role}]."""
-    by_id = {d["id"]: dict(d, free_feet=bool(d["free_feet"]), holds=[]) for d in drafts}
+    by_id = {d["id"]: dict(d, free_feet=bool(d["free_feet"]), no_matching=bool(d["no_matching"]), holds=[])
+             for d in drafts}
     if by_id:
         for dh in conn.execute(
             "SELECT draft_id, hold_id, role FROM draft_holds WHERE draft_id IN (%s)" % db.in_clause(by_id),
@@ -217,6 +220,7 @@ def draft_fields(conn, data):
         "set_date": parse_date(data["set_date"], "Set date") if data.get("set_date") else None,
         "notes": (data.get("notes") or "").strip(),
         "free_feet": 1 if data.get("free_feet") else 0,
+        "no_matching": 1 if data.get("no_matching") else 0,
         "saved_by": require_climber(conn, optional_int(data.get("saved_by")), "saved_by"),
     }
 

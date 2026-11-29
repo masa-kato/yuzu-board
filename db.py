@@ -40,9 +40,11 @@ VOLUME_COLUMNS = [
 # Columns added to `routes` and `drafts` later.
 ROUTE_COLUMNS = [
     ("free_feet", "INTEGER NOT NULL DEFAULT 0"),
+    ("no_matching", "INTEGER NOT NULL DEFAULT 0"),
 ]
 DRAFT_COLUMNS = [
     ("free_feet", "INTEGER NOT NULL DEFAULT 0"),
+    ("no_matching", "INTEGER NOT NULL DEFAULT 0"),
 ]
 
 OUTDOOR_CLIMB_COLUMNS = [

@@ -113,13 +113,14 @@ export async function render(root, ctx, { routeId, circuitId = null }) {
       !r.parent_id && h('span', { class: 'family-original' }, 'original'),
       r.sent_by_me && sentMark(15),
       !r.possible && h('span', { class: 'badge impossible-tag' }, 'Not possible'),
-      gradePips(r.grade, { label: false, freeFeet: r.free_feet }),
+      gradePips(r.grade, { label: false, climb: r }),
       icon('chevron-right', { size: 16 }));
     }),
     h('button', { type: 'button', class: 'family-row family-add', onClick: () => ctx.go(`#/new?parent=${base.id}`) },
       icon('plus', { size: 15 }), 'Add a variation'));
 
   const counts = Object.fromEntries(ROLES.map((role) => [role, route.holds.filter((x) => x.role === role).length]));
+  const rules = [route.free_feet && 'Free feet', route.no_matching && 'No matching'].filter(Boolean);
   // The hold counts double as the legend: a chip spotlights its role on the
   // board, and tapping it again shows every role.
   let spotlit = null;
@@ -380,8 +381,10 @@ export async function render(root, ctx, { routeId, circuitId = null }) {
       h('span', { class: 'field-label' }, variationCount ? `Variations (${variationCount})${variationsSent ? ` · ${variationsSent} sent` : ''}` : 'Variations'),
       familyList),
     h('dl', { class: 'meta' },
-      h('dt', {}, 'Grade'), h('dd', {}, gradePips(route.grade, { freeFeet: route.free_feet }),
-        h('span', { class: 'grade-v' }, ` · ${gradeV(route.grade)}${route.free_feet ? ' · free feet' : ''}`)),
+      h('dt', {}, 'Grade'), h('dd', {}, gradePips(route.grade, { climb: route }),
+        h('span', { class: 'grade-v' }, ` · ${gradeV(route.grade)}`),
+        // its rules, spelled out under the marks
+        rules.length > 0 && h('div', { class: 'grade-rules' }, rules.join(' · '))),
       h('dt', {}, 'Setter'), h('dd', {}, route.setter_name || '—'),
       h('dt', {}, 'Set on'), h('dd', {}, fmtDate(route.set_date)),
       h('dt', {}, 'First ascent'), h('dd', {}, route.fa_name

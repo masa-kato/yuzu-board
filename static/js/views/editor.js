@@ -1,7 +1,7 @@
 import { randomName } from '../names.js';
 import {
-  GRADES, ROLES, ROLE_LABELS, climberOptions, confirmDialog, field, fmtDate, freeFeetMark, gradePips, gradeV, h, icon, roleDot,
-  today,
+  GRADES, ROLES, ROLE_LABELS, climberOptions, confirmDialog, field, fmtDate, freeFeetMark, gradePips, gradeV, h, icon,
+  noMatchMark, roleDot, today,
 } from '../ui.js';
 
 const PALETTE = [...ROLES, 'erase'];
@@ -40,8 +40,9 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
   let activeRole = holds.size ? 'hand' : 'start';
   let fadeOthers = readFade();
   let grade = source?.grade || 'medium';
-  // A new variation starts with its problem's feet.
+  // A new variation starts with its problem's rules.
   let freeFeet = !!source?.free_feet;
+  let noMatching = !!source?.no_matching;
 
   // ---- hold palette ------------------------------------------------------
   const palette = h('div', { class: 'palette', role: 'group', 'aria-label': 'Hold type to paint' });
@@ -116,12 +117,13 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
       h('input', { type: 'radio', name: 'grade', value: g, checked: g === grade, onChange: () => (grade = g) }),
       h('span', { class: 'seg-grade' }, gradePips(g), h('span', { class: 'grade-v' }, gradeV(g))))));
   const freeFeetBox = h('input', { type: 'checkbox', checked: freeFeet, onChange: () => (freeFeet = freeFeetBox.checked) });
+  const noMatchingBox = h('input', { type: 'checkbox', checked: noMatching, onChange: () => (noMatching = noMatchingBox.checked) });
   const setter = h('select', { class: 'input' },
     climberOptions(state.climbers, route || draft ? (route || draft).setter_id : state.me, '— unknown —'));
   const setDate = h('input', { type: 'date', class: 'input', required: true, value: (route || draft)?.set_date || today() });
   const faClimber = h('select', { class: 'input' }, climberOptions(state.climbers, route?.fa_climber_id, '— none —'));
   const faDate = h('input', { type: 'date', class: 'input', value: route?.fa_date || '' });
-  const notes = h('textarea', { class: 'input', rows: 3, placeholder: 'Beta, rules (e.g. no matching), anything else', value: (route || draft)?.notes || '' });
+  const notes = h('textarea', { class: 'input', rows: 3, placeholder: 'Beta, rules (e.g. no heel hooks), anything else', value: (route || draft)?.notes || '' });
 
   const cancelTarget = editing ? `#/route/${route.id}` : draft ? '#/drafts' : parent ? `#/route/${parent.id}` : '#/climbs';
 
@@ -130,6 +132,7 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
     return {
       grade,
       free_feet: freeFeet,
+      no_matching: noMatching,
       setter_id: setter.value || null,
       set_date: setDate.value,
       notes: notes.value,
@@ -219,8 +222,10 @@ export async function render(root, ctx, { routeId, parentId, draftId }) {
       }, 'Clear all holds')),
     field(isVariation ? 'Variation name' : 'Route name', h('div', { class: 'input-with-button' }, name, dice)),
     field('Grade', gradeGroup),
-    h('label', { class: 'toggle free-feet-toggle' }, freeFeetBox, h('span', {}, 'Free feet'), freeFeetMark(),
+    h('label', { class: 'toggle rule-toggle' }, freeFeetBox, h('span', {}, 'Free feet'), freeFeetMark(),
       h('span', { class: 'muted small' }, 'any hold, or the wall, for feet')),
+    h('label', { class: 'toggle rule-toggle' }, noMatchingBox, h('span', {}, 'No matching'), noMatchMark(),
+      h('span', { class: 'muted small' }, 'never both hands on one hold')),
     h('div', { class: 'grid-2' }, field('Setter', setter), field('Set on', setDate)),
     editing && h('fieldset', { class: 'fa-fields' },
       h('legend', {}, 'First ascent'),

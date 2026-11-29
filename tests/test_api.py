@@ -297,20 +297,23 @@ class ApiTest(ApiTestCase):
                          ("Renamed", "project", "Sam", "2026-10-01", "No matching"))
         self.assertEqual(r["holds"], [{"hold_id": 2, "role": "foot"}])
 
-    def test_free_feet(self):
+    def test_climb_rules(self):
+        rules = lambda r: (r["free_feet"], r["no_matching"])
         plain = self.make_route()
         free = self.post("/api/routes", {"name": "Smear Fest", "grade": "easy", "set_date": "2026-09-01", "free_feet": True,
                                          "holds": [{"hold_id": 4, "role": "start"}]})["id"]
-        self.assertEqual((self.route(plain)["free_feet"], self.route(free)["free_feet"]), (False, True))
-        listed = {r["id"]: r["free_feet"] for f in self.get("/api/routes") for r in [f, *f["variations"]]}
-        self.assertEqual(listed, {plain: False, free: True})
-        # A change that leaves it out keeps it.
-        self.client.put("/api/routes/%d" % free, json={"notes": "Smear away"})
-        self.assertTrue(self.route(free)["free_feet"])
+        apart = self.post("/api/routes", {"name": "Apart", "grade": "easy", "set_date": "2026-09-01", "no_matching": True,
+                                          "holds": [{"hold_id": 4, "role": "start"}]})["id"]
+        self.assertEqual([rules(self.route(r)) for r in (plain, free, apart)], [(False, False), (True, False), (False, True)])
+        listed = {r["id"]: rules(r) for f in self.get("/api/routes") for r in [f, *f["variations"]]}
+        self.assertEqual(listed, {plain: (False, False), free: (True, False), apart: (False, True)})
+        # A change that leaves them out keeps them.
+        self.client.put("/api/routes/%d" % free, json={"notes": "Smear away", "no_matching": True})
+        self.assertEqual(rules(self.route(free)), (True, True))
         self.send(free, self.sam, "2026-09-05")
-        self.assertEqual([s["free_feet"] for s in self.get("/api/climbers/%d/sends" % self.sam)["sends"]], [True])
-        self.client.put("/api/routes/%d" % free, json={"free_feet": False})
-        self.assertFalse(self.route(free)["free_feet"])
+        self.assertEqual([rules(s) for s in self.get("/api/climbers/%d/sends" % self.sam)["sends"]], [(True, True)])
+        self.client.put("/api/routes/%d" % free, json={"free_feet": False, "no_matching": False})
+        self.assertEqual(rules(self.route(free)), (False, False))
 
     def test_delete_base_removes_variations_and_sends(self):
         base = self.make_route()
