@@ -210,13 +210,17 @@ export async function render(root, ctx, { routeId, circuitId = null }) {
     h('button', { type: 'button', class: 'btn', onClick: () => (tryForm.hidden = true) }, 'Cancel'),
     h('button', { type: 'submit', class: 'btn btn-primary' }, 'Save')));
 
-  // Opening one of the two forms closes the other.
-  const toggleForm = (form, focus) => {
+  // Opening one of the two forms closes the other. On a computer it puts the
+  // cursor in its note box; a phone just shows the form, and its keyboard
+  // waits for a tap on the box.
+  const toggleForm = (form, note) => {
     const opening = form.hidden;
     sendForm.hidden = true;
     tryForm.hidden = true;
     form.hidden = !opening;
-    if (opening) focus.focus();
+    if (!opening) return;
+    if (window.matchMedia('(pointer: fine)').matches) note.focus();
+    else form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
 
   // Your tries and sends on it, newest first, with their notes.
