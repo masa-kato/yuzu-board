@@ -384,6 +384,9 @@ class HoldApiTest(ApiTestCase):
 
         shape = pixels("s")                        # black, scaled up to the drawn size
         self.assertEqual((shape.size, shape.getpixel((64, 48))), ((128, 96), (0, 0, 0, 255)))
+        roomy = pixels("s12")                      # the same with 12 px of room all round
+        self.assertEqual((roomy.size, roomy.getpixel((76, 60)), roomy.getpixel((0, 0))), ((152, 120), (0, 0, 0, 255), (0, 0, 0, 0)))
+        self.assertEqual((roomy.getpixel((11, 60))[3], roomy.getpixel((12, 60))[3]), (0, 255))
         border = pixels("o5")                      # with 5 px of border all round
         self.assertEqual(border.size, (138, 106))
         self.assertEqual(border.getpixel((69, 53)), (200, 60, 60, 255))   # the hold
@@ -397,13 +400,13 @@ class HoldApiTest(ApiTestCase):
             for got, want in zip(im.getpixel(middle), tinted):
                 self.assertAlmostEqual(got, want, delta=1)
         self.assertEqual(pixels("o5t1e3a8a75").getpixel((2, 53)), (255, 255, 255, 230))   # border untinted
-        self.assertEqual(len(self.board_copies()), 4)
+        self.assertEqual(len(self.board_copies()), 5)
         for suffix in ["o0", "o25", "o", "x", "c1e3a8a", "t1e3a8a", "t1e3a8a101", "o5t", "o5s",
-                       "T1E3A8A75", "s-s"]:
+                       "T1E3A8A75", "s-s", "s0", "s012", "s257", "s1000"]:
             res = self.client.get("%s-%s.png" % (base, suffix))
             self.assertEqual(res.status_code, 404, suffix)
             res.close()
-        self.assertEqual(len(self.board_copies()), 4)
+        self.assertEqual(len(self.board_copies()), 5)
         # They go with the image, as the copy does.
         self.client.delete("/api/holds/%d" % hold["id"])
         self.client.delete("/api/holds/%d/permanent" % hold["id"])

@@ -36,13 +36,16 @@ BOARD_PPI = (24, 32, 48, 64)
 BOARD_PX_STEP = 32
 BOARD_PX_MIN, BOARD_PX_MAX = 96, 2048
 BOARD_IMAGE_RE = re.compile(
-    r"^([0-9a-f]{32})-(\d+)(?:-(s|o\d{1,2}(?:t[0-9a-f]{6}\d{1,3})?|t[0-9a-f]{6}\d{1,3}))?\.png$")
+    r"^([0-9a-f]{32})-(\d+)(?:-(s(?:[1-9]\d{0,2})?|o\d{1,2}(?:t[0-9a-f]{6}\d{1,3})?|t[0-9a-f]{6}\d{1,3}))?\.png$")
 # Touch screens draw holds from ready-made variants of the board copy rather
 # than SVG filters, which phones redraw slowly (board.js LIGHT): `o<b>` bakes
 # in the white border, b pixels wide, and `t<rrggbb><percent>` the hold's
 # color laid over it at that opacity (`-o5t1e3a8a75`, or either alone); `-s`
-# is the hold's shape in black, for finding the bolt holes it covers.
+# is the hold's shape in black, for finding the bolt holes it covers, and
+# `-s<pad>` the same with pad pixels of room on every side, which a role
+# ring is drawn in (board.js ringShape).
 BOARD_BORDER_MAX = 24
+BOARD_PAD_MAX = 256
 BOARD_BORDER_OPACITY = 0.9   # as BORDER_OPACITY in board.js
 # Touch screens draw every hold on the wall as one picture (wall_picture),
 # at one of PICTURE_PPI pixels per inch: sharp at their closest zoom, or on a
@@ -146,13 +149,20 @@ def extent(image, size):
 def board_variant(im, variant, px):
     """One of the touch screens' ready-made looks (BOARD_IMAGE_RE) of a hold
     image. Each is exactly `px` on its longest side, as the board draws it
-    that big; one with a border is then padded by it on every side."""
+    that big; one with a border, or the shape with room, is then padded by it
+    on every side."""
     w, h = im.size
     scale = px / max(w, h)
     im = im.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.Resampling.LANCZOS)
     alpha = im.getchannel("A")
-    if variant == "s":
-        return Image.merge("RGBA", (*Image.new("RGB", im.size, (0, 0, 0)).split(), alpha))
+    if variant.startswith("s"):
+        shape = Image.merge("RGBA", (*Image.new("RGB", im.size, (0, 0, 0)).split(), alpha))
+        pad = int(variant[1:] or 0)
+        if not pad:
+            return shape
+        padded = Image.new("RGBA", (shape.width + 2 * pad, shape.height + 2 * pad), (0, 0, 0, 0))
+        padded.paste(shape, (pad, pad))
+        return padded
     border, color, percent = re.fullmatch(r"(?:o(\d+))?(?:t([0-9a-f]{6})(\d+))?", variant).groups()
     if color:
         # The color over the hold, as the board's tint filter lays it on.
@@ -301,7 +311,10 @@ def board_image(name):
     if px % BOARD_PX_STEP or not BOARD_PX_MIN <= px <= BOARD_PX_MAX:
         abort(404)
     variant = match.group(3)
-    if variant and variant != "s":
+    if variant and variant.startswith("s"):
+        if int(variant[1:] or 0) > BOARD_PAD_MAX:
+            abort(404)
+    elif variant:
         border, percent = re.fullmatch(r"(?:o(\d+))?(?:t[0-9a-f]{6}(\d+))?", variant).groups()
         if border and not 1 <= int(border) <= BOARD_BORDER_MAX or percent and int(percent) > 100:
             abort(404)

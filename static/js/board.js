@@ -37,6 +37,7 @@ const RING_BANDS = {
 // On phones, where the board is small, every role gets the same single thin
 // ring instead (and the key in app.css matches).
 const PHONE_RING_BANDS = [1, 1];
+const RING_PAD_MAX = 256;   // as BOARD_PAD_MAX in hold_images.py
 
 // Outlines for picked and hovered image holds: [color, opacity].
 const OUTLINES = {
@@ -162,9 +163,11 @@ function outlineFilter(name, [color, opacity]) {
 // Wraps a hold's image in the thin white border (#hold-border, made in createBoard).
 const bordered = (el) => svg('g', { class: 'hold-look', filter: 'url(#hold-border)' }, el);
 
-// A LIGHT hold's ready-made image: `suffix` is s, or o<border px> and/or
-// t<rrggbb><opacity %>.
+// A hold's ready-made image: `suffix` is s (its shape in black, s<pad> with
+// room round it), or o<border px> and/or t<rrggbb><opacity %>.
 const variantUrl = (hold, suffix) => hold.board_url.replace(/\.png$/, `-${suffix}.png`);
+// How many pixels across the board copy is: the hold's size drawn that big.
+const boardPx = (hold) => Number(/-(\d+)\.png$/.exec(hold.board_url)[1]);
 
 // Grid lines over a volume show at this fraction of their normal strength.
 const GRID_ON_VOLUME = 0.5;
@@ -350,15 +353,16 @@ export function createBoard(container, spec, holds, { onHoldClick, onHoldHover, 
   // A hold on the problem shows its role's ring (RING_BANDS) in place of its
   // white border. The ring is drawn on its own layer from the hold's shape:
   // the dark fill out to the last gap, then each ring between its gap and its
-  // outer edge. sizeOutlines() keeps every band a fixed width on screen. The
-  // region is generous, as small holds are only a few pixels across when the
-  // whole wall is in view. The color comes from app.css through `style`.
+  // outer edge. sizeOutlines() keeps every band a fixed width on screen. It's
+  // drawn from a copy of the hold with room for the whole ring (ringShape), so
+  // the region needs only a little more (a placeholder circle, no copy, needs
+  // all of it). The color comes from app.css through `style`.
   const ringGrows = [];   // per role: [role, a dilation for each band's outer edge]
   function ringFilter(role) {
     const grows = RING_BANDS[role].map((_, i) => svg('feMorphology', { in: 'SourceAlpha', operator: 'dilate', radius: 0.1, result: `edge${i}` }));
     ringGrows.push([role, grows]);
     const ringBands = grows.map((_, i) => i).filter((i) => i % 2 === 1);   // the gaps are the others
-    return svg('filter', { id: `ring-${role}`, x: '-200%', y: '-200%', width: '500%', height: '500%', 'color-interpolation-filters': 'sRGB' },
+    return svg('filter', { id: `ring-${role}`, x: '-100%', y: '-100%', width: '300%', height: '300%', 'color-interpolation-filters': 'sRGB' },
       grows,
       svg('feFlood', { 'flood-color': '#0b0b0c', 'flood-opacity': 0.7 }),
       svg('feComposite', { in2: `edge${grows.length - 2}`, operator: 'in', result: 'gap-fill' }),
@@ -480,7 +484,7 @@ export function createBoard(container, spec, holds, { onHoldClick, onHoldHover, 
   // pixels across the hold's size).
   const inchesPerPx = viewW / (container.getBoundingClientRect().width || 360);
   function lightLooks(hold) {
-    const px = Number(/-(\d+)\.png$/.exec(hold.board_url)[1]);
+    const px = boardPx(hold);
     const b = Math.min(24, Math.max(1, Math.round((BORDER_PX * inchesPerPx * px) / hold.size)));
     const percent = Math.round(tintOpacity * 20) * 5;
     const tint = hold.color && percent ? `t${hold.color.slice(1)}${percent}` : '';
@@ -554,9 +558,8 @@ export function createBoard(container, spec, holds, { onHoldClick, onHoldHover, 
   // A hold's shape at its place on the wall: the PNG (or `href`, another copy
   // of it), or the placeholder circle. Only its opaque pixels matter, for the
   // hole mask and the role ring.
-  function holdShape(hold, href = boardImage(hold)) {
+  function holdShape(hold, href = boardImage(hold), s = hold.size) {
     if (!hold.image_url) return svg('circle', { cx: hold.x, cy: hold.y, r: HOLD_R, fill: '#000' });
-    const s = hold.size;
     return svg('g', { transform: `translate(${hold.x} ${hold.y}) rotate(${hold.rotation})` },
       svg('image', { href, x: -s / 2, y: -s / 2, width: s, height: s, preserveAspectRatio: 'xMidYMid meet' }));
   }
@@ -700,8 +703,23 @@ export function createBoard(container, spec, holds, { onHoldClick, onHoldHover, 
     picture.hidden = !(paintedPicture && pictureState === 'ready');
   }
 
+  // A role ring's copy of its hold: its shape in black, with room all round
+  // for the ring as it's drawn with the whole wall in view (zooming in only
+  // makes it smaller next to the hold). The photos are cut out right at the
+  // hold, and Safari on an iPhone draws a filter only inside its image's
+  // square, which cut every ring off at the photo's edges.
+  const RING_PX = Math.max(...Object.values(RING_BANDS).map((bands) => bands.reduce((a, b) => a + b)));
+  const PHONE_RING_PX = PHONE_RING_BANDS.reduce((a, b) => a + b);
+  function ringShape(hold) {
+    if (!hold.image_url || !hold.board_url) return holdShape(hold);
+    const px = boardPx(hold);
+    const reach = ((PHONE.matches ? PHONE_RING_PX : RING_PX) + 1) * inchesPerPx * (px / hold.size);
+    const pad = Math.min(RING_PAD_MAX, Math.ceil(reach / 8) * 8);   // in steps, so screens share copies
+    return holdShape(hold, variantUrl(hold, `s${pad}`), (hold.size * (px + 2 * pad)) / px);
+  }
+
   function ringFor(id) {
-    if (!rings.has(id)) rings.set(id, svg('g', { class: 'role-ring' }, holdShape(holdById.get(id))));
+    if (!rings.has(id)) rings.set(id, svg('g', { class: 'role-ring' }, ringShape(holdById.get(id))));
     return rings.get(id);
   }
 

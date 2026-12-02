@@ -1236,7 +1236,7 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
    then the right lifting and stepping down again, as if walking in place.
    Transforms only, like the sprout; with reduced motion they stand still. */
 .free-feet { display: block; flex: none; overflow: visible; }
-.grade > :is(.free-feet, .no-match) { margin-left: -3px; }   /* about a yuzu's gap from the last one */
+.grade > :is(.free-feet, .no-match) { margin-right: -3px; }   /* about a yuzu's gap to the next one */
 .rule-toggle { align-self: flex-start; }   /* in Set boulder; only the words and box take a tap */
 .feet-print { transform-box: fill-box; transform-origin: 50% 100%; animation: feet-step 1.6s ease-in-out infinite; }
 .feet-print.left { --tilt: -8deg; }

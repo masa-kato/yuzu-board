@@ -183,7 +183,8 @@ export function noMatchMark() {
 
 // A grade as one to four little yuzu, plus its name unless `label` is false.
 // Warm-up, below them all, is a leaf sprouting instead. Pass the `climb` and
-// its rules follow them: webbed feet for free feet, paws for no matching.
+// its rules come first, so the yuzus line up on the right of a list: webbed
+// feet for free feet, paws for no matching.
 export function gradePips(grade, { label = true, climb = null } = {}) {
   const level = GRADE_LEVEL[grade] || 0;
   const name = gradeLabel(grade);
@@ -195,7 +196,7 @@ export function gradePips(grade, { label = true, climb = null } = {}) {
     : h('span', { class: 'pips', 'aria-hidden': 'true' },
       [1, 2, 3, 4].map((i) => h('span', { class: `pip${i <= level ? ' on' : ''}${grade === 'project' && i === 4 ? ' project' : ''}` })));
   return h('span', { class: `grade grade-${grade}`, title: full, ...(label ? {} : { role: 'img', 'aria-label': full }) },
-    pips, climb?.free_feet && freeFeetMark(), climb?.no_matching && noMatchMark(),
+    climb?.free_feet && freeFeetMark(), climb?.no_matching && noMatchMark(), pips,
     label && h('span', { class: 'grade-label' }, name));
 }
 
