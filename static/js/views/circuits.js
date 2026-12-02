@@ -1,4 +1,4 @@
-import { GRADES, append, confirmDialog, gradeLabel, gradePips, h, icon, plural, promptDialog, sentMark, trackListScroll } from '../ui.js';
+import { GRADES, append, confirmDialog, gradeLabel, gradePips, h, icon, plural, promptDialog, sentMark, sentSlot, trackListScroll } from '../ui.js';
 import { CIRCUIT_NAME_MAX } from './shared.js';
 
 // Circuits: named, ordered playlists of climbs, shared by everyone.
@@ -180,8 +180,8 @@ export async function renderDetail(root, ctx, { circuitId, adding = false }) {
         type: 'button', class: 'circuit-open', title: removedTitle(route),
         onClick: () => ctx.go(`#/route/${route.id}?circuit=${circuit.id}`), ...previewOn(route),
       },
+      sentSlot(route, state.me, 14),
       h('span', { class: 'route-name' }, label),
-      route.sent_by_me && sentMark(14),
       !route.possible && impossibleTag(),
       gradePips(route.grade, { label: false, climb: route })),
       h('div', { class: 'circuit-row-actions' },
@@ -195,9 +195,9 @@ export async function renderDetail(root, ctx, { circuitId, adding = false }) {
     const at = circuit.routes.findIndex((r) => r.id === route.id);
     const added = at >= 0;
     return h('div', { class: `pick-row${route.possible ? '' : ' impossible'}`, dataset: { routeId: route.id }, title: removedTitle(route), ...previewOn(route) },
+      sentSlot(route, state.me, 14),
       gradePips(route.grade, { label: false, climb: route }),
       h('span', { class: 'route-name' }, route.display_name),
-      route.sent_by_me && sentMark(14),
       !route.possible && impossibleTag(),
       h('button', {
         type: 'button', class: `btn btn-small pick-toggle${added ? ' added' : ''}`, 'aria-pressed': String(added),

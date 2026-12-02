@@ -1,6 +1,6 @@
 import {
   ROLES, ROLE_LABELS, append, celebrate, climberOptions, confirmDialog, dialog, faBadge, field, fmtDate, gradePips, gradeV, h, icon, plural, roleDot,
-  sentMark, today,
+  sentMark, sentSlot, today,
 } from '../ui.js';
 import { CIRCUIT_NAME_MAX, listQuery } from './shared.js';
 import { consumeSwipe, enableSwipe, settleSwipe } from '../swipe.js';
@@ -108,10 +108,10 @@ export async function render(root, ctx, { routeId, circuitId = null }) {
           if (!current) ctx.go(`#/route/${r.id}`);
         },
       },
+      sentSlot(r, state.me, 15),
       r.parent_id && h('span', { class: 'family-arrow', 'aria-hidden': 'true' }, '↳'),
       h('span', { class: 'family-name' }, r.name),
       !r.parent_id && h('span', { class: 'family-original' }, 'original'),
-      r.sent_by_me && sentMark(15),
       !r.possible && h('span', { class: 'badge impossible-tag' }, 'Not possible'),
       gradePips(r.grade, { label: false, climb: r }),
       icon('chevron-right', { size: 16 }));

@@ -1286,9 +1286,33 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
   .role-dot.role-start, .role-dot.role-hand, .role-dot.role-foot, .role-dot.role-finish { border-width: 1.5px; outline: none; }
 }
 
-/* a climb you've sent: a slice of yuzu (ui.js sentMark) */
+/* a climb you've sent: a star and a small yuzu sparkle (ui.js sentMark). They
+   spin in, then twinkle on a loop. */
 .sent-mark { display: inline-flex; flex: none; }
-.sent-mark svg { display: block; }
+.sent-mark svg { display: block; overflow: visible; }
+.sent-star, .sent-sparkle { transform-box: fill-box; transform-origin: center; }
+.sent-star { animation: star-in 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both, star-twinkle 2.6s 1.2s ease-in-out infinite; }
+.sent-sparkle { animation: sparkle-in 0.4s 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both, sparkle-blink 2.6s 1.2s ease-in-out infinite; }
+@keyframes star-in {
+  from { opacity: 0; transform: rotate(-135deg) scale(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes star-twinkle {
+  0%, 34%, 100% { transform: none; }
+  16% { transform: rotate(15deg) scale(0.78); }
+}
+@keyframes sparkle-in {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sparkle-blink {
+  0%, 40%, 100% { opacity: 1; transform: none; }
+  55% { opacity: 0.15; transform: scale(0.4); }
+  70% { opacity: 1; transform: scale(1.2); }
+  80% { transform: none; }
+}
+/* the column at a climb row's left that holds it, so the names line up (ui.js sentSlot) */
+.sent-slot { display: inline-flex; flex: none; justify-content: center; }
 
 /* banners: tonal, with an icon drawn by CSS */
 .banner {
@@ -1482,6 +1506,9 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 .route-title { display: flex; align-items: center; gap: 8px; }
 .route-title .route-name { font-family: var(--font-display); font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
 .route-title .grade { order: 9; margin-left: auto; }
+/* "3 ascents · 2 repeats", small after the name (ui.js ascentsText) */
+.route-title .route-counts { flex: none; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.route-title .route-counts.sorted-by { color: var(--text); }
 .route-meta { color: var(--muted); font-size: 13px; }
 
 .variations { border-top: 1px solid var(--line); }
@@ -1729,13 +1756,6 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.1;
-}
-/* on the climb's page it lands with a little spin, e.g. just after logging a send */
-.route-heading .sent-mark { animation: sent-pop 0.55s var(--ease) both; }
-@keyframes sent-pop {
-  0% { opacity: 0; transform: scale(0.3) rotate(-120deg); }
-  60% { opacity: 1; transform: scale(1.18) rotate(10deg); }
-  100% { transform: none; }
 }
 
 .meta {
@@ -2820,7 +2840,7 @@ body.calendar-mode .board-pane { display: none; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .skeleton-line, .skeleton-block { animation: none; }
   .route-card.recent { animation: none; box-shadow: inset 0 0 0 2px var(--yuzu-line); }
-  .sprout-plant, .sprout-stem, .sprout-leaf, .feet-print, .match-paw, .match-sign { animation: none; }
+  .sprout-plant, .sprout-stem, .sprout-leaf, .feet-print, .match-paw, .match-sign, .sent-star, .sent-sparkle { animation: none; }
   .pip.on, .pip.on::before { animation: none !important; }
   .celebrate { display: none; }
 }

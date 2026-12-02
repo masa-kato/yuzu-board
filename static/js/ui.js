@@ -199,37 +199,36 @@ export function gradePips(grade, { label = true, climb = null } = {}) {
     label && h('span', { class: 'grade-label' }, name));
 }
 
-// The mark on a climb you've sent: a slice of yuzu, its rind, pith and eight
-// segments (the wedges are worked out once). Half a slice, cut straight
-// across, marks a climb one of whose variations you've sent.
-const SLICE_WEDGES = Array.from({ length: 8 }, (_, i) => {
-  const at = (r, deg) => {
-    const a = (deg * Math.PI) / 180;
-    return `${(10 + r * Math.cos(a)).toFixed(2)} ${(10 + r * Math.sin(a)).toFixed(2)}`;
-  };
-  const a0 = i * 45 + 5;
-  const a1 = (i + 1) * 45 - 5;
-  return `M${at(1.3, a0)}L${at(6.3, a0)}A6.3 6.3 0 0 1 ${at(6.3, a1)}L${at(1.3, a1)}Z`;
-});
+// The mark on a climb you've sent: a four-point star with a small yuzu
+// sparkle by its top corner, which spin in and then twinkle (app.css). The
+// star alone, in outline, marks a climb one of whose variations you've sent.
+const STAR = 'M9.3 2.4C9.96 7.95 12 10.04 17.6 10.7C12 11.36 9.96 13.45 9.3 19C8.64 13.45 6.6 11.36 1 10.7C6.6 10.04 8.64 7.95 9.3 2.4Z';
+const STAR_OUTLINE = 'M10 3.2C10.6 8.2 11.8 9.4 16.8 10C11.8 10.6 10.6 11.8 10 16.8C9.4 11.8 8.2 10.6 3.2 10C8.2 9.4 9.4 8.2 10 3.2Z';
+const SPARKLE = 'M16.4 1C16.6 2.9 17.1 3.4 19 3.6C17.1 3.8 16.6 4.3 16.4 6.2C16.2 4.3 15.7 3.8 13.8 3.6C15.7 3.4 16.2 2.9 16.4 1Z';
 
-export function sentMark(size = 16, { half = false } = {}) {
-  // A disc of radius r, or its top half.
-  const disc = (r, fill) => (half
-    ? svg('path', { d: `M${10 - r} 10A${r} ${r} 0 0 1 ${10 + r} 10Z`, fill })
-    : svg('circle', { cx: 10, cy: 10, r, fill }));
-  const wedges = half ? SLICE_WEDGES.slice(4) : SLICE_WEDGES;   // the top four
-  return h('span', { class: `sent-mark${half ? ' half' : ''}`, title: half ? "You've sent a variation" : "You've sent this" },
-    svg('svg', {
-      viewBox: half ? '0 0 20 10.6' : '0 0 20 20', width: size, height: half ? (size * 10.6) / 20 : size,
-      role: 'img', 'aria-label': half ? 'A variation sent' : 'Sent',
-    },
-    disc(9.6, '#b9860a'),
-    disc(8.7, '#edbb1c'),
-    disc(7.4, '#fff4cc'),
-    svg('path', { d: wedges.join(''), fill: '#ffd23f', stroke: '#ffd23f', 'stroke-width': 0.5, 'stroke-linejoin': 'round' }),
-    // the cut face, closing the half off
-    half && svg('path', { d: 'M0.9 10H19.1', stroke: '#b9860a', 'stroke-width': 1.2, 'stroke-linecap': 'round' }),
-    svg('path', { d: 'M5.2 6.4A6.6 6.6 0 0 1 9 3.6', fill: 'none', stroke: '#fff', 'stroke-width': 1.1, 'stroke-linecap': 'round', opacity: 0.75 })));
+export function sentMark(size = 16, { variant = false } = {}) {
+  return h('span', { class: `sent-mark${variant ? ' variant' : ''}`, title: variant ? "You've sent a variation" : "You've sent this" },
+    svg('svg', { viewBox: '0 0 20 20', width: size, height: size, role: 'img', 'aria-label': variant ? 'A variation sent' : 'Sent' },
+      variant
+        ? svg('path', { class: 'sent-star', d: STAR_OUTLINE, fill: 'none', stroke: '#fff1b0', 'stroke-width': 1.4, 'stroke-linejoin': 'round' })
+        : [svg('path', { class: 'sent-star', d: STAR, fill: '#fff1b0' }), svg('path', { class: 'sent-sparkle', d: SPARKLE, fill: 'var(--yuzu)' })]));
+}
+
+// The column at the left of a climb's row: its send mark (the outline star
+// when only one of its variations is sent), or the room for one, so the
+// names line up. Nothing when nobody is chosen.
+export function sentSlot(climb, me, size = 16) {
+  if (!me) return null;
+  const mark = climb.sent_by_me ? sentMark(size) : climb.variation_sent ? sentMark(size, { variant: true }) : null;
+  return h('span', { class: 'sent-slot', style: `width: ${size}px` }, mark);
+}
+
+// "3 ascents · 2 repeats": the climbers who've sent it, then their sends
+// after the first. Empty for a climb nobody has sent.
+export function ascentsText(climb) {
+  const repeats = climb.send_count - climb.ascent_count;
+  return [climb.ascent_count > 0 && plural(climb.ascent_count, 'ascent'), repeats > 0 && plural(repeats, 'repeat')]
+    .filter(Boolean).join(' · ');
 }
 
 // A number over its label, as in the Logbook's and Stats tab's totals.

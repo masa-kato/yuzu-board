@@ -119,7 +119,7 @@ The V range appears after the Grade line on a climb's page and under each grade 
 
 ![The Climbs page: the wall on the left, and on the right the list of climbs, filtered to the four that use the tapped hold, Burrito](docs/img/climbs.webp)
 
-- The search, filters and sort stay put and **only the route list scrolls**. On phones the board, as big as on the Wall tab, stays pinned above the list, and each climb is one line: its name and its yuzus (the setter, ascents and variations are on the climb's page). The board there has no zoom buttons or Color slider (pinch still zooms); set Color on a climb's page, and it stays as you left it.
+- The search, filters and sort stay put and **only the route list scrolls**. On phones the board, as big as on the Wall tab, stays pinned above the list, and each climb is one line: its send star, its name, its ascents and repeats, and its yuzus (the setter and variations are on the climb's page). The board there has no zoom buttons or Color slider (pinch still zooms); set Color on a climb's page, and it stays as you left it.
 - ① **Active | Legacy | Drafts** switches between climbable routes, retired ones (every variation uses a removed hold), and climbs saved as drafts (see [Drafts](#drafts)).
 - ② Search by problem name, setter, or first ascensionist. Variations match on their base problem's name.
 - Filter chips: grade, **Not sent by me**, and the hold you tapped. **Clear all** resets them.
@@ -127,7 +127,8 @@ The V range appears after the Grade line on a climb's page and under each grade 
 - ④ **Sort** by set date, difficulty, first ascent date, or number of ascents. Ascents can be counted without repeats (each climber once) or with repeats (every send). The arrow button reverses the order. The list starts easiest first; within a grade, the climbs with the most ascents (repeats included) come first. Unsent climbs always sort last by first ascent date.
 - ⑤ Every card shows both ascent counts.
 - Hovering a route previews its holds, as in the picture at the top.
-- A **yuzu slice** marks every climb you have sent (choose who you are at the top right), and **half a slice** marks one where you have sent a variation, even if the filters hide that variation.
+- A **star** at the far left marks every climb you have sent (choose who you are at the top right), and **a star in outline** marks one where you have sent a variation, even if the filters hide that variation. Every row keeps room for it, so the names line up.
+- After the name, small text says how many climbers have sent it and how many repeats there have been: "3 ascents · 2 repeats" (nothing yet on an unsent climb).
 - Filters and sort are remembered in your browser. Coming back from a route, the last climb you looked at (after any swipes) stays on the board and its row keeps a faint yellow outline.
 - **On phones** the controls fold into one row: search plus a **Filters** button (its badge counts the filters that are on). Filters opens a sheet with Active | Legacy | Drafts, the search box and what it looks in, the filter chips and the sort. Filters that are on show as small removable chips under the search.
 - **On phones the list is a sheet under the board.** Swipe it up to cover the board and see more climbs, and swipe it down (on its top part, or on the list once it's at the top) to lower it again. Tapping the search raises it too, so the box stays above the keyboard; in the Filters sheet, the sheet fills the screen while you type.
@@ -143,7 +144,7 @@ The V range appears after the Grade line on a climb's page and under each grade 
 
   <img src="docs/img/rings.webp" alt="Four holds up close, one ringed for each role: start, hand, foot and finish" width="333">
 
-- ① **Variations** lists the original problem and its variations in a box of rows like the Climbs list: each with its grade and, if you have sent it, a yuzu slice; the one you're on is outlined. Tap a row to open it; **+ Add a variation** is the last row. The label counts the variations you have sent.
+- ① **Variations** lists the original problem and its variations in a box of rows like the Climbs list: each with its grade and, if you have sent it, a star at its left; the one you're on is outlined. Tap a row to open it; **+ Add a variation** is the last row. The label counts the variations you have sent.
 - ② The hold counts under **Holds** double as a legend: tap one (say, **Foot**) to fade the route's other holds, and tap it again to show them all.
 
   <img src="docs/img/route-all.webp" alt="The route with all its holds lit" width="49%"> <img src="docs/img/route-foot.webp" alt="The same route after tapping Foot: only its three foot holds stay lit" width="49%">
@@ -210,10 +211,10 @@ Below the calendar is your log, newest first, grouped by day under each month: e
 
 Only the admin sees this tab (see [The admin login](#the-admin-login)). It has no calendar; the Logbook's shows your days out.
 
-- **In progress | Sent** switch between the climbs you haven't sent yet, most recently tried first, and the ones you have, newest send first, with how many of each. An in-progress climb shows its grade, area and sessions so far ("5 sessions · last Nov 17"). A sent one gets the yuzu slice and says how long it took ("Sent Nov 14 · took 2 sessions"). Search finds climbs or areas in either list.
+- **In progress | Sent** switch between the climbs you haven't sent yet, most recently tried first, and the ones you have, newest send first, with how many of each. An in-progress climb shows its grade, area and sessions so far ("5 sessions · last Nov 17"). A sent one gets the star and says how long it took ("Sent Nov 14 · took 2 sessions"). Search finds climbs or areas in either list.
 - **+ Session** logs a day outside: the date, the area, notes on the day, and the climbs you tried.
   - **Area** drops down the areas you've been, the latest first, with how many climbs you've logged in each. Pick one or type a new one.
-  - **Add a climb** drops down that area's climbs you haven't sent as soon as you tap it, the latest tried first. Tap one to add it; the list stays open for the next. If the Area is still empty, picking a climb fills it in with that climb's area. Typing narrows the list, then shows climbs of that name in other areas and offers it as a **New climb** in this area. A sent climb shows (with the yuzu slice) only once you type its whole name, to log it again. On a computer, arrows and Enter pick, and Esc closes.
+  - **Add a climb** drops down that area's climbs you haven't sent as soon as you tap it, the latest tried first. Tap one to add it; the list stays open for the next. If the Area is still empty, picking a climb fills it in with that climb's area. Typing narrows the list, then shows climbs of that name in other areas and offers it as a **New climb** in this area. A sent climb shows (with the star) only once you type its whole name, to log it again. On a computer, arrows and Enter pick, and Esc closes.
   - Mark each climb **Tried** or **Sent** and note what you learned on it. A new climb also takes its grade (free text, such as V5 or 6B+) and **Sessions before**: how many sessions you'd had on it before logging it here (see the session count below). A known climb has an **Earlier notes** dropdown with its notes from past sessions.
 - **A climb's page** (tap it in either list) shows how many sessions you've spent on it and when you sent it, on which session. **Notes by session** lists every session on it, newest first: its date, number and area, **Sent** or **Tried**, your note on the climb, and the day's notes from that session. Tap a date to open that session to edit or delete it. **Edit** changes the climb's name, area, grade, sessions before logging here and general notes. Coming back to the list keeps your place in it.
 
@@ -342,6 +343,7 @@ The third switch at the top of Climbs: boulders and variations saved with **Save
 
 - **Type:** headings use **Bricolage Grotesque**, stored in `static/fonts/` under the SIL Open Font License, so it works offline. Body text uses the system font.
 - **Grades:** shown as one to four little yuzu, from Easy ●○○○ to Project ●●●●. **Warm-up**, below Easy, is a leaf sprouting from a mound of soil: the stem grows up, its two leaves unfold and sway, and it sinks back to grow again. Where a grade is in the spotlight (a climb's Grade line, the grade picked in Set boulder, and the climb on the Climbs list's board) its yuzu fall from the tree and roll into place, one after another, each time it comes into view; Project's ringed fourth then drops into its ring and glows. Everywhere else they stay still. A free-feet climb has two little yuzu-yellow webbed feet after its yuzu, like a penguin's (a rounded heel under three pointed toes), the size of a yuzu with its leaf: left then right lifts and steps down again, as if walking in place, wherever they show. A no-matching climb has two little yuzu-yellow paws after that (a pad and three toe beans each): they reach in for the same spot, a red circle with a slash pops up between them and knocks them back, they lean in once more and give up, and the sign fades. Where a grade's V range is spelled out (see [Grades](#grades)), it's in small muted type.
+- **Sends:** a cream four-point star with a small yuzu sparkle by its top corner. They spin in when the climb shows, then the star dips and turns a little and the sparkle blinks, every few seconds. A variation you've sent is the star alone, in outline.
 
   <img src="docs/img/grades.webp" alt="The grade picker: Warm-up's sprout, then Easy, Medium, Hard and Project as one to four yuzu" width="400">
 

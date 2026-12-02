@@ -1,4 +1,4 @@
-import { GRADES, PHONE, append, fmtDate, gradeLabel, gradePips, gradeV, h, icon, plural, sentMark, trackListScroll } from '../ui.js';
+import { GRADES, PHONE, append, ascentsText, fmtDate, gradeLabel, gradePips, gradeV, h, icon, plural, sentSlot, trackListScroll } from '../ui.js';
 import { enableSheet } from '../sheet.js';
 import { consumeSwipe, enableSwipe, settleSwipe } from '../swipe.js';
 import { prefetchRoute } from './routeDetail.js';
@@ -354,12 +354,11 @@ export async function render(root, ctx, { legacy = false } = {}) {
         [null, route.setter_name ? `Set by ${route.setter_name}` : 'Setter unknown'],
         ['set_date', fmtDate(route.set_date)],
       ])),
+      // (its ascents and repeats are on the title line)
       h('div', { class: 'route-meta' }, route.fa_name
         ? metaParts([
           [null, `FA ${route.fa_name}`],
           ['fa_date', fmtDate(route.fa_date)],
-          ['ascents', plural(route.ascent_count, 'ascent')],
-          ['sends', `${route.send_count} incl. repeats`],
         ])
         : metaParts([[f.sort === 'ascents' || f.sort === 'sends' || f.sort === 'fa_date' ? f.sort : null, 'No ascents yet']])),
     ];
@@ -384,9 +383,9 @@ export async function render(root, ctx, { legacy = false } = {}) {
       onPointerdown: () => prefetchRoute(ctx, v.id),
       onClick: () => ctx.go(`#/route/${v.id}`), ...previewOn(v),
     },
+    sentSlot(v, state.me, 14),
     gradePips(v.grade, { label: false, climb: v }),
     h('span', { class: 'route-name' }, v.name),
-    v.sent_by_me && sentMark(14),
     !v.possible && !legacy && impossibleTag(),
     h('span', { class: 'muted small' }, variationStat(v)));
   }
@@ -401,6 +400,7 @@ export async function render(root, ctx, { legacy = false } = {}) {
     const someImpossible = !legacy && route.impossible_total > 0;
     const baseImpossible = !legacy && !route.possible;
     const removed = legacy ? familyRemovedHolds(route) : [];
+    const counts = ascentsText(route);
     return h('article', { class: `route-card${route.matched ? '' : ' unmatched'}${legacy ? ' legacy' : ''}`, dataset: { routeId: route.id } },
       h('button', {
         type: 'button', class: `route-main${baseImpossible ? ' impossible' : ''}`,
@@ -412,10 +412,10 @@ export async function render(root, ctx, { legacy = false } = {}) {
         onClick: () => (PHONE.matches ? pick(route.id) : open(route.id)), ...previewOn(route),
       },
       h('div', { class: 'route-title' },
+        sentSlot(route, state.me),
         gradePips(route.grade, { label: false, climb: route }),
         h('span', { class: 'route-name' }, route.name),
-        route.sent_by_me && sentMark(16),
-        route.variation_sent && sentMark(16, { half: true }),
+        counts && h('span', { class: `route-counts${f.sort === 'ascents' || f.sort === 'sends' ? ' sorted-by' : ''}` }, counts),
         baseImpossible && impossibleTag()),
       metaLines(route),
       legacy && h('div', { class: 'route-meta removed-note' }, `Retired — removed hold${removed.length > 1 ? 's' : ''}: ${removed.join(', ')}`),
