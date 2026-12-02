@@ -119,7 +119,7 @@ The V range appears after the Grade line on a climb's page and under each grade 
 
 ![The Climbs page: the wall on the left, and on the right the list of climbs, filtered to the four that use the tapped hold, Burrito](docs/img/climbs.webp)
 
-- The search, filters and sort stay put and **only the route list scrolls**. On phones the board, as big as on the Wall tab, stays pinned above the list, and each climb is one line: its send star, its name, its ascents and repeats, and its yuzus (the setter and variations are on the climb's page). The board there has no zoom buttons or Color slider (pinch still zooms); set Color on a climb's page, and it stays as you left it.
+- The search, filters and sort stay put and **only the route list scrolls**. On phones the board, as big as on the Wall tab, stays pinned above the list, and each climb is a compact row: its send star, its name with its ascents and repeats in small type just under it, and its yuzus (the setter and variations are on the climb's page). The board there has no zoom buttons or Color slider (pinch still zooms); set Color on a climb's page, and it stays as you left it.
 - ① **Active | Legacy | Drafts** switches between climbable routes, retired ones (every variation uses a removed hold), and climbs saved as drafts (see [Drafts](#drafts)).
 - ② Search by problem name, setter, or first ascensionist. Variations match on their base problem's name.
 - Filter chips: grade, **Not sent by me**, and the hold you tapped. **Clear all** resets them.

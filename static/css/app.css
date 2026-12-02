@@ -563,11 +563,15 @@ body.workout-mode .panel { grid-column: 1; grid-row: 1; }
   body.list-mode .list-controls.drafts-controls .list-head { display: flex; }
   body.list-mode .list-controls.drafts-controls .segmented-nav { display: inline-flex; }
   body.list-mode .list-controls.drafts-controls .list-count { display: inline; }
-  /* Climbs and Legacy on phones: one line per climb, its name and its yuzus.
-     The rest (setter, FA, variations…) is on the climb's page. */
+  /* Climbs and Legacy on phones: a compact row per climb, its name with its
+     ascents and repeats in small type just under it, and its yuzus. The rest
+     (setter, FA, variations…) is on the climb's page. A climb nobody has sent
+     keeps the same height, its name centered. */
   .climb-list { gap: 6px; }
-  .climb-list .route-main { padding: 9px 4px 9px 12px; }
-  .climb-list .route-title .route-name { min-width: 0; overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+  .climb-list .route-main { padding: 7px 4px 7px 12px; }
+  .climb-list .route-title .route-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 33px; }
+  .climb-list .route-title .route-name { min-width: 0; overflow: hidden; font-size: 15px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+  .climb-list .route-title .route-counts { overflow: hidden; line-height: 1.2; text-overflow: ellipsis; }
   .climb-list .route-meta,
   .climb-list .variations,
   .climb-list .family-warning,
@@ -1507,6 +1511,7 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 .route-title .route-name { font-family: var(--font-display); font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
 .route-title .grade { order: 9; margin-left: auto; }
 /* "3 ascents · 2 repeats", small after the name (ui.js ascentsText) */
+.route-title .route-text { display: contents; }   /* on a phone, a column (the .climb-list rules) */
 .route-title .route-counts { flex: none; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .route-title .route-counts.sorted-by { color: var(--text); }
 .route-meta { color: var(--muted); font-size: 13px; }

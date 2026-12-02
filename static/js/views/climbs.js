@@ -414,8 +414,10 @@ export async function render(root, ctx, { legacy = false } = {}) {
       h('div', { class: 'route-title' },
         sentSlot(route, state.me),
         gradePips(route.grade, { label: false, climb: route }),
-        h('span', { class: 'route-name' }, route.name),
-        counts && h('span', { class: `route-counts${f.sort === 'ascents' || f.sort === 'sends' ? ' sorted-by' : ''}` }, counts),
+        // on a phone, the counts go on a line of their own under the name
+        h('span', { class: 'route-text' },
+          h('span', { class: 'route-name' }, route.name),
+          counts && h('span', { class: `route-counts${f.sort === 'ascents' || f.sort === 'sends' ? ' sorted-by' : ''}` }, counts)),
         baseImpossible && impossibleTag()),
       metaLines(route),
       legacy && h('div', { class: 'route-meta removed-note' }, `Retired — removed hold${removed.length > 1 ? 's' : ''}: ${removed.join(', ')}`),
