@@ -239,6 +239,21 @@ class ApiTest(ApiTestCase):
         self.assertEqual(self.order("?sort=grade&dir=asc"), ["Easy One", "Medium One", "Hard One", "Project One"])
         self.assertEqual(self.order("?sort=grade&dir=desc"), ["Project One", "Hard One", "Medium One", "Easy One"])
 
+    def test_sort_by_grade_puts_most_sent_first_within_a_grade(self):
+        def route(name, grade, set_date):
+            return self.post("/api/routes", {"name": name, "grade": grade, "set_date": set_date, "holds": []})["id"]
+        classic = route("Old Classic", "easy", "2026-09-01")
+        popular = route("Popular", "easy", "2026-09-05")
+        route("Fresh", "easy", "2026-09-06")
+        route("Hard One", "hard", "2026-09-02")
+        # Old Classic: 1 climber, 3 sends. Popular: 2 climbers, 2 sends. Repeats count.
+        for date in ("2026-09-10", "2026-09-11", "2026-09-12"):
+            self.send(classic, self.sam, date)
+        for climber in (self.sam, self.alex):
+            self.send(popular, climber, "2026-09-10")
+        self.assertEqual(self.order("?sort=grade&dir=asc"), ["Old Classic", "Popular", "Fresh", "Hard One"])
+        self.assertEqual(self.order("?sort=grade&dir=desc"), ["Hard One", "Old Classic", "Popular", "Fresh"])
+
     def test_sort_by_fa_date_puts_unsent_last(self):
         self.make_sorted_fixture()
         self.assertEqual(self.order("?sort=fa_date&dir=desc"), ["Medium One", "Hard One", "Easy One", "Project One"])

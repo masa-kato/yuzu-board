@@ -127,17 +127,19 @@ def write_holds(conn, route_id, holds, keep=()):
 
 
 def sort_climbs(items, sort, descending, climb=lambda item: item):
-    """Sort by SORT_KEYS[sort]; ties fall back to newest set first. Climbs
-    without a value (no first ascent yet) always go last."""
+    """Sort by SORT_KEYS[sort]; ties fall back to newest set first, but within
+    a grade the most sends (repeats included) come first, either way round.
+    Climbs without a value (no first ascent yet) always go last."""
     key = SORT_KEYS[sort]
     present = [i for i in items if key(climb(i)) is not None]
     missing = [i for i in items if key(climb(i)) is None]
 
-    def newest(item):
-        return climb(item)["set_date"], climb(item)["id"]
+    def tiebreak(item):
+        c = climb(item)
+        return (c["send_count"] if sort == "grade" else 0), c["set_date"], c["id"]
 
     for group in (present, missing):
-        group.sort(key=newest, reverse=True)
+        group.sort(key=tiebreak, reverse=True)
     present.sort(key=lambda i: key(climb(i)), reverse=descending)
     return present + missing
 

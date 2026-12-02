@@ -15,7 +15,8 @@ import * as workout from './views/workout.js';
 import * as fingers from './views/fingers.js';
 
 const ME_KEY = 'homewall.me';
-const PREFS_KEY = 'homewall.filters.v1';
+const PREFS_KEY = 'homewall.filters.v2';
+const OLD_PREFS_KEY = 'homewall.filters.v1';   // saved before the default sort became easiest first
 // Every page, by the first part of its link (#/route/12?circuit=3 is `route`):
 //   render  draws it: render(root, ctx, params), returning an optional handle
 //           { destroy, onHoldClick, onHoldHover, onWallPointer } (docs/development.md)
@@ -81,7 +82,7 @@ const PAGES = {
 };
 PAGES['outdoor-climbs'] = PAGES.outdoors;   // an old link to the climbs list
 
-const defaultFilters = () => ({ q: '', scope: 'all', grades: [], hideSent: false, holdId: null, sort: 'set_date', dir: 'desc' });
+const defaultFilters = () => ({ q: '', scope: 'all', grades: [], hideSent: false, holdId: null, sort: 'grade', dir: 'asc' });
 
 const state = {
   spec: null,
@@ -160,7 +161,13 @@ function sanitizeFilters(saved) {
 
 function loadPrefs() {
   try {
-    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null') || {};
+    let saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+    if (!saved) {
+      // v1 saved everyone's sort, mostly the old default (newest set first):
+      // keep the rest, and start the sort at the new default.
+      saved = JSON.parse(localStorage.getItem(OLD_PREFS_KEY) || 'null') || {};
+      for (const key of ['filters', 'legacyFilters']) saved[key] = { ...saved[key], sort: null, dir: null };
+    }
     state.filters = sanitizeFilters(saved.filters);
     state.legacyFilters = sanitizeFilters(saved.legacyFilters);
     if (typeof saved.logShowRepeats === 'boolean') state.logShowRepeats = saved.logShowRepeats;

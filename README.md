@@ -124,7 +124,7 @@ The V range appears after the Grade line on a climb's page and under each grade 
 - ② Search by problem name, setter, or first ascensionist. Variations match on their base problem's name.
 - Filter chips: grade, **Not sent by me**, and the hold you tapped. **Clear all** resets them.
 - ③ **Tap any hold** on the board to list every route that uses it.
-- ④ **Sort** by set date, difficulty, first ascent date, or number of ascents. Ascents can be counted without repeats (each climber once) or with repeats (every send). The arrow button reverses the order. Unsent climbs always sort last by first ascent date.
+- ④ **Sort** by set date, difficulty, first ascent date, or number of ascents. Ascents can be counted without repeats (each climber once) or with repeats (every send). The arrow button reverses the order. The list starts easiest first; within a grade, the climbs with the most ascents (repeats included) come first. Unsent climbs always sort last by first ascent date.
 - ⑤ Every card shows both ascent counts.
 - Hovering a route previews its holds, as in the picture at the top.
 - A **yuzu slice** marks every climb you have sent (choose who you are at the top right), and **half a slice** marks one where you have sent a variation, even if the filters hide that variation.
