@@ -877,6 +877,16 @@ select.input {
   text-overflow: ellipsis;
 }
 input[type="date"].input { color-scheme: dark; }
+/* Safari on a phone zooms the page in when a field with text under 16px is
+   tapped, leaving it (and a box over it) loose to drag sideways. Its native
+   date field also keeps a width of its own, wider than a phone's box; without
+   the native look it fits its column like any other field (a tap still opens
+   the date picker). */
+@media (pointer: coarse) {
+  .input { font-size: 16px; }
+  input[type="date"].input { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+  input[type="date"].input::-webkit-date-and-time-value { text-align: left; }
+}
 .card .input, .fa-fields .input { background: var(--surface-3); }
 
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
