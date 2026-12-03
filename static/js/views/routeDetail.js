@@ -42,6 +42,15 @@ export function prefetchRoute(ctx, id) {
   pressed = { id, at: Date.now(), me, data: ctx.api.route(id, me).catch(() => null) };
 }
 
+// A logged send: a little yuzu burst from `anchor` (bigger for a first
+// ascent) and a toast saying what it was. The climbs list's + uses it too.
+export function announceSend(ctx, result, who, anchor) {
+  celebrate(anchor, { big: result.is_fa });
+  if (result.is_fa) ctx.toast(`First ascent! ${who} is the first ascensionist.`, 'celebrate');
+  else if (result.is_repeat) ctx.toast(`Repeat logged for ${who}.`, 'success');
+  else ctx.toast(`Send logged for ${who}.`, 'success');
+}
+
 export async function render(root, ctx, { routeId, circuitId = null }) {
   const { state, board } = ctx;
   const stepped = steppedTo === routeId;
@@ -153,12 +162,7 @@ export async function render(root, ctx, { routeId, circuitId = null }) {
           sent_date: dateInput.value,
           comment: comment.value,
         });
-        const who = ctx.climberName(Number(climberSelect.value));
-        // A little yuzu burst from the button (bigger for a first ascent).
-        celebrate(e.submitter || sendForm.querySelector('[type=submit]'), { big: result.is_fa });
-        if (result.is_fa) ctx.toast(`First ascent! ${who} is the first ascensionist.`, 'celebrate');
-        else if (result.is_repeat) ctx.toast(`Repeat logged for ${who}.`, 'success');
-        else ctx.toast(`Send logged for ${who}.`, 'success');
+        announceSend(ctx, result, ctx.climberName(Number(climberSelect.value)), e.submitter || sendForm.querySelector('[type=submit]'));
         ctx.go(here);
       } catch (err) {
         ctx.toast(err.message, 'error');

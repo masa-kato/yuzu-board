@@ -1,7 +1,7 @@
-import { GRADES, PHONE, append, ascentsText, fmtDate, gradeLabel, gradePips, gradeV, h, icon, plural, sentSlot, trackListScroll } from '../ui.js';
+import { GRADES, PHONE, append, ascentsText, dialog, field, fmtDate, gradeLabel, gradePips, gradeV, h, icon, plural, sentSlot, today, trackListScroll } from '../ui.js';
 import { enableSheet } from '../sheet.js';
 import { consumeSwipe, enableSwipe, settleSwipe } from '../swipe.js';
-import { prefetchRoute } from './routeDetail.js';
+import { announceSend, prefetchRoute } from './routeDetail.js';
 import { listQuery, listSwitch } from './shared.js';
 
 const HOVER = window.matchMedia('(hover: hover)');
@@ -348,32 +348,19 @@ export async function render(root, ctx, { legacy = false } = {}) {
     return nodes;
   }
 
-  function metaLines(route) {
-    return [
-      h('div', { class: 'route-meta' }, metaParts([
-        [null, route.setter_name ? `Set by ${route.setter_name}` : 'Setter unknown'],
-        ['set_date', fmtDate(route.set_date)],
-      ])),
-      // (its ascents and repeats are on the title line)
-      h('div', { class: 'route-meta' }, route.fa_name
-        ? metaParts([
-          [null, `FA ${route.fa_name}`],
-          ['fa_date', fmtDate(route.fa_date)],
-        ])
-        : metaParts([[f.sort === 'ascents' || f.sort === 'sends' || f.sort === 'fa_date' ? f.sort : null, 'No ascents yet']])),
-    ];
+  // (its ascents and repeats are on the title line, and its first ascent on
+  // the climb's page)
+  function metaLine(route) {
+    return h('div', { class: 'route-meta' }, metaParts([
+      [null, route.setter_name ? `Set by ${route.setter_name}` : 'Setter unknown'],
+      ['set_date', fmtDate(route.set_date)],
+    ]));
   }
 
-  // The right-hand detail on a variation row follows the active sort.
+  // The right-hand detail on a variation row: its set date when sorted by
+  // that, otherwise its ascents and repeats (nothing yet on an unsent one).
   function variationStat(v) {
-    if (!v.fa_name && ['fa_date', 'ascents', 'sends'].includes(f.sort)) return 'No ascents yet';
-    switch (f.sort) {
-      case 'set_date': return `Set ${fmtDate(v.set_date)}`;
-      case 'fa_date': return `FA ${fmtDate(v.fa_date)}`;
-      case 'ascents': return plural(v.ascent_count, 'ascent');
-      case 'sends': return `${v.send_count} incl. repeats`;
-      default: return v.fa_name ? `FA ${v.fa_name}` : 'No ascents yet';
-    }
+    return f.sort === 'set_date' ? `Set ${fmtDate(v.set_date)}` : ascentsText(v);
   }
 
   function variationRow(v) {
@@ -388,6 +375,31 @@ export async function render(root, ctx, { legacy = false } = {}) {
     h('span', { class: 'route-name' }, v.name),
     !v.possible && !legacy && impossibleTag(),
     h('span', { class: 'muted small' }, variationStat(v)));
+  }
+
+  // The + on a phone row: the climb page's send form in a box, for "me". As
+  // there, the keyboard waits for a tap on the comment (Save has the focus).
+  async function quickLog(route, button) {
+    const me = ctx.requireMe();
+    if (!me) return;
+    const dateInput = h('input', { type: 'date', class: 'input', required: true, value: today(), max: today() });
+    const comment = h('textarea', { class: 'input', rows: 3, placeholder: 'How did it go? Beta, conditions, …' });
+    const result = await dialog({
+      title: route.sent_by_me ? 'Log a repeat' : 'Log a send',
+      body: h('div', {},
+        h('p', { class: 'quick-log-climb' }, h('span', { class: 'route-name' }, route.name), gradePips(route.grade, { label: false, climb: route })),
+        field('Date', dateInput),
+        field('Comment (optional)', comment)),
+      actions: [{ value: 'cancel', label: 'Cancel' }, { value: 'ok', label: 'Save send', class: 'btn-primary', autofocus: true }],
+    });
+    if (result !== 'ok') return;
+    try {
+      const sent = await ctx.api.logSend({ route_id: route.id, climber_id: me, sent_date: dateInput.value, comment: comment.value });
+      announceSend(ctx, sent, ctx.climberName(me), button);
+      load();
+    } catch (err) {
+      ctx.toast(err.message, 'error');
+    }
   }
 
   function familyRemovedHolds(route) {
@@ -419,9 +431,18 @@ export async function render(root, ctx, { legacy = false } = {}) {
           h('span', { class: 'route-name' }, route.name),
           counts && h('span', { class: `route-counts${f.sort === 'ascents' || f.sort === 'sends' ? ' sorted-by' : ''}` }, counts)),
         baseImpossible && impossibleTag()),
-      metaLines(route),
+      metaLine(route),
       legacy && h('div', { class: 'route-meta removed-note' }, `Retired — removed hold${removed.length > 1 ? 's' : ''}: ${removed.join(', ')}`),
       !route.matched && h('div', { class: 'route-meta' }, 'Only a variation matches these filters')),
+      // phones: logs a send (or a repeat) without opening the climb. A climb
+      // only its variations can still be climbed keeps it, greyed, so the
+      // yuzus stay lined up.
+      !legacy && h('button', {
+        type: 'button', class: 'route-log', disabled: !route.possible,
+        'aria-label': `Log a ${route.sent_by_me ? 'repeat' : 'send'} on ${route.name}`,
+        title: route.possible ? '' : 'This climb uses a removed hold',
+        onClick: (e) => quickLog(route, e.currentTarget),
+      }, h('span', { class: 'log-ring' }, icon('plus', { size: 16 }))),
       // phones: opens the climb (a tap on the row shows it on the board)
       h('button', {
         type: 'button', class: 'route-open', 'aria-label': `Open ${route.name}`, title: 'Open',

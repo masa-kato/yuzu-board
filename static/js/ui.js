@@ -291,13 +291,17 @@ export function celebrate(anchor, { big = false } = {}) {
 
 // Opens a <dialog>. `body` is a node; resolves with the button value or null.
 // `className` is added to the dialog's own (e.g. to size one differently).
+// An action with `autofocus` starts with the focus, rather than the first
+// field (which on a phone would bring up its keyboard).
 export function dialog({ title, body, actions, className = '' }) {
   return new Promise((resolve) => {
     const form = h('form', { method: 'dialog', class: 'dialog-form' },
       h('h2', { class: 'dialog-title' }, title),
       body,
       h('div', { class: 'dialog-actions' },
-        actions.map((a) => h('button', { value: a.value, class: `btn ${a.class || ''}`, type: a.value === 'cancel' ? 'button' : 'submit', formnovalidate: a.value === 'cancel' }, a.label))));
+        actions.map((a) => h('button', {
+          value: a.value, class: `btn ${a.class || ''}`, type: a.value === 'cancel' ? 'button' : 'submit', formnovalidate: a.value === 'cancel', autofocus: a.autofocus,
+        }, a.label))));
     const el = h('dialog', { class: `dialog ${className}`.trim() }, form);
     form.querySelectorAll('button[value=cancel]').forEach((b) => b.addEventListener('click', () => el.close('cancel')));
     el.addEventListener('close', () => {

@@ -578,10 +578,12 @@ body.workout-mode .panel { grid-column: 1; grid-row: 1; }
   .climb-list .impossible-tag { display: none; }
   .climb-list .route-card.skeleton { padding: 13px 12px; }
   .climb-list .route-card.skeleton .skeleton-line:not(:first-child) { display: none; }
-  /* a tap on the row shows the climb on the board; the › opens it */
+  /* a tap on the row shows the climb on the board; the › opens it, and the +
+     logs a send */
   .climb-list .route-card { display: flex; align-items: stretch; }
   .climb-list .route-main { flex: 1; min-width: 0; }
-  .climb-list .route-open { display: flex; }
+  .climb-list .route-open,
+  .climb-list .route-log { display: flex; }
 }
 /* Lowered, the list's sheet moves as a whole under a finger (sheet.js) rather
    than scrolling; raised, the list scrolls. */
@@ -1507,6 +1509,32 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .route-open:hover, .route-open:active { color: var(--yuzu); }
 .route-open:focus-visible { outline: 2px solid var(--yuzu); outline-offset: -2px; border-radius: var(--r-md); }
+/* the + that logs a send from the row (phones; climbs.js quickLog) */
+.route-log {
+  display: none;
+  flex: none;
+  align-items: center;
+  padding: 0 2px 0 4px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.route-log .log-ring {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  transition: color 0.15s, border-color 0.15s;
+}
+.route-log:not(:disabled):is(:hover, :active) .log-ring { color: var(--yuzu); border-color: var(--yuzu-line); }
+.route-log:disabled { opacity: 0.35; cursor: default; }
+.route-log:focus-visible { outline: none; }
+.route-log:focus-visible .log-ring { outline: 2px solid var(--yuzu); outline-offset: 1px; }
+.quick-log-climb { display: flex; align-items: center; gap: 10px; }
+.quick-log-climb .route-name { min-width: 0; overflow: hidden; font-family: var(--font-display); font-size: 16px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .route-title { display: flex; align-items: center; gap: 8px; }
 .route-title .route-name { font-family: var(--font-display); font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
 .route-title .grade { order: 9; margin-left: auto; }
