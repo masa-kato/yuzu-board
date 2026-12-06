@@ -1008,7 +1008,9 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(48px); } }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 6px; }
 .sheet-head h2 { font-size: 18px; }
-.sheet-body { display: flex; flex: 1; flex-direction: column; gap: 18px; min-height: 0; padding: 6px 16px 16px; overflow-y: auto; }
+/* `auto`, not `flex: 1`: from a 0 start some iPhone Safaris shrink the options
+   to nothing, leaving only the title and button showing */
+.sheet-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 18px; min-height: 0; padding: 6px 16px 16px; overflow-y: auto; }
 .sheet-section { display: flex; flex-direction: column; gap: 8px; }
 .sheet-label { color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .sheet-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
