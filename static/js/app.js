@@ -68,11 +68,13 @@ const PAGES = {
     nav: 'outdoors', admin: true, layout: 'solo',
   },
   'outdoor-climb': { render: outdoor.renderClimb, params: (raw) => ({ climbId: Number(raw) }), nav: 'outdoors', admin: true, layout: 'solo' },
-  // #/workout/exercises is the exercise list, to add to a day's workout; ?date=
-  // is the day (today by default), there and on an exercise's page.
+  // #/workout/exercises is the exercise list, to add to a day's workout, and
+  // #/workout/history every workout; ?date= is the day (today by default),
+  // there and on an exercise's page.
   workout: {
-    render: (root, ctx, p) => (p.exercises ? workout.renderExercises(root, ctx, p) : workout.render(root, ctx, p)),
-    params: (raw, q) => ({ exercises: raw === 'exercises', date: q.get('date') }),
+    render: (root, ctx, p) => (p.sub === 'exercises' ? workout.renderExercises(root, ctx, p)
+      : p.sub === 'history' ? workout.renderHistory(root, ctx, p) : workout.render(root, ctx, p)),
+    params: (raw, q) => ({ sub: raw, date: q.get('date') }),
     nav: 'workout', admin: true, layout: 'workout', still: true,
   },
   exercise: {

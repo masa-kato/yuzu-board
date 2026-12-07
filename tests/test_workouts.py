@@ -29,7 +29,7 @@ class WorkoutTest(ApiTestCase):
     def test_only_the_admin(self):
         other = self.app.test_client()
         for method, url in [("get", "/api/exercises"), ("get", "/api/workouts"), ("get", "/api/workouts/2026-11-01"),
-                            ("put", "/api/workouts/2026-11-01")]:
+                            ("put", "/api/workouts/2026-11-01"), ("get", "/api/workout-history")]:
             self.call(method, url, {}, 401, other)
 
     def test_starter_exercises(self):
@@ -67,6 +67,22 @@ class WorkoutTest(ApiTestCase):
             "2026-11-04": {"tiredness": None, "exercises": []},
         })
         self.assertEqual(listed["names"][str(plank)], "Plank")
+
+    def test_the_workout_history(self):
+        bench = self.block("2026-11-01", "Bench press", "Barbell")
+        self.sets(bench, {"weight": 135, "reps": 8}, {"weight": 145, "reps": 6})
+        self.block("2026-11-01", "Plank")   # its one set left empty
+        hang = self.block("2026-11-03", "Max hang", "Half crimp")
+        self.sets(hang, {"seconds": 10, "weight": 20, "edge_mm": 20})
+        self.call("put", "/api/workouts/2026-11-03", {"tiredness": 2, "notes": "felt strong"})
+        history = self.call("get", "/api/workout-history")
+        self.assertEqual([(w["workout_date"], w["tiredness"], w["notes"]) for w in history],
+                         [("2026-11-03", 2, "felt strong"), ("2026-11-01", None, "")])
+        self.assertEqual([(b["exercise_name"], b["variant_name"], b["kind"]) for b in history[1]["blocks"]],
+                         [("Bench press", "Barbell", "weight"), ("Plank", None, "timed")])
+        self.assertEqual([(s["weight"], s["reps"]) for s in history[1]["blocks"][0]["sets"]], [(135, 8), (145, 6)])
+        self.assertEqual(history[1]["blocks"][1]["sets"], [{"reps": None, "weight": None, "seconds": None, "edge_mm": None}])
+        self.assertEqual(history[0]["blocks"][0]["sets"], [{"reps": None, "weight": 20, "seconds": 10, "edge_mm": 20}])
 
     def test_a_set_keeps_only_its_kinds_fields(self):
         hang = self.block("2026-11-01", "Max hang", "Half crimp")

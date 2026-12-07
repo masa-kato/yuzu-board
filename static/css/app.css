@@ -2451,6 +2451,22 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 .add-exercise { align-self: flex-start; }
 .tiredness .chip { height: 32px; }
 
+/* History (workout.js renderHistory): every workout, newest first under its
+   month, a card each with an exercise a line */
+.wh-list { display: flex; flex-direction: column; gap: 12px; }
+.wh-month { margin: 8px 0 -2px; color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.wh-month:first-child { margin-top: 0; }
+.wh-day { gap: 6px; border-left: 3px solid var(--workout); }
+.wh-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
+.wh-date { color: var(--text); font-family: var(--font-display); font-size: 16px; font-weight: 650; text-decoration: none; }
+.wh-date:hover { color: var(--yuzu); }
+.wh-tired { flex: none; color: var(--muted); font-size: 13px; font-weight: 600; }
+.wh-block { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; font-size: 14px; }
+.wh-name { color: var(--text); font-weight: 600; text-decoration: none; }
+.wh-name:hover { color: var(--yuzu); }
+.wh-sets { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.wh-notes { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; white-space: pre-wrap; }
+
 /* The Exercises tab (workout.js renderExercises): Recent on top, then each
    exercise with a bar of buttons, one per variant, each adding it to the
    day's workout; two exercises to a row given room. */

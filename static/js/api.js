@@ -116,6 +116,8 @@ export const api = {
   // earlier days' bests). workoutDays: {days: {date: {tiredness, exercises:
   // [ids]}}, names: {id: name}}, for the Workout tab's calendar.
   workoutDays: () => request('GET', '/api/workouts'),
+  // Every workout, newest first, with its exercises' sets (no reference).
+  workoutHistory: () => request('GET', '/api/workout-history'),
   workout: (date) => request('GET', `/api/workouts/${date}`),
   updateWorkout: (date, data) => request('PUT', `/api/workouts/${date}`, data),
   deleteWorkout: (date) => request('DELETE', `/api/workouts/${date}`),

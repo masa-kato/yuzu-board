@@ -240,6 +240,33 @@ def workout_days():
     return jsonify({"days": days, "names": names})
 
 
+@bp.get("/api/workout-history")
+@admin_required
+def workout_history():
+    """Every workout, newest first, with its exercises and their sets, for the
+    Workout tab's History (without a day's last time and 30-day best)."""
+    conn = db.get_db()
+    workouts, blocks = {}, {}   # by id
+    for w in db.rows(conn.execute(
+        "SELECT id, workout_date, tiredness, notes FROM workouts ORDER BY workout_date DESC")):
+        workouts[w.pop("id")] = {**w, "blocks": []}
+    for b in db.rows(conn.execute(
+        """SELECT we.id, we.workout_id, we.exercise_id, e.name AS exercise_name, e.kind, v.name AS variant_name
+           FROM workout_exercises we
+           JOIN exercises e ON e.id = we.exercise_id
+           LEFT JOIN exercise_variants v ON v.id = we.variant_id
+           ORDER BY we.position, we.id"""
+    )):
+        block_id, workout_id = b.pop("id"), b.pop("workout_id")
+        blocks[block_id] = {**b, "sets": []}
+        workouts[workout_id]["blocks"].append(blocks[block_id])
+    for s in db.rows(conn.execute(
+        "SELECT workout_exercise_id, reps, weight, seconds, edge_mm FROM workout_sets ORDER BY position, id"
+    )):
+        blocks[s.pop("workout_exercise_id")]["sets"].append(s)
+    return jsonify(list(workouts.values()))
+
+
 @bp.get("/api/workouts/<date>")
 @admin_required
 def get_workout(date):

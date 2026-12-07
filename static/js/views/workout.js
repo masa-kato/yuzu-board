@@ -1,7 +1,8 @@
 // The admin's Workout tab (workouts.py): a day's workout (#/workout, or
 // ?date=), the exercise list to add to it from (#/workout/exercises, the same
-// ?date=) and an exercise's progress (#/exercise/<id>). A small calendar of the
-// workout days, on the right, picks the day.
+// ?date=), every workout (#/workout/history) and an exercise's progress
+// (#/exercise/<id>). A small calendar of the workout days, on the right, picks
+// the day.
 
 import { monthCalendar, monthOf } from '../calendar.js';
 import { progressChart, sparkline } from '../chart.js';
@@ -61,15 +62,17 @@ function dayTitle(date) {
 const dateQuery = (date) => (date && date !== today() ? `?date=${date}` : '');
 const workoutDay = (date) => `#/workout${dateQuery(date)}`;
 const exercisesFor = (date) => `#/workout/exercises${dateQuery(date)}`;
+const historyFor = (date) => `#/workout/history${dateQuery(date)}`;
 const exercisePage = (id, date) => `#/exercise/${id}${dateQuery(date)}`;
 
-// Workout | Exercises, for the day; Workout counts the day's exercises.
+// Workout | Exercises | History, for the day; Workout counts the day's exercises.
 function subTabs(current, date, count) {
   const tab = (key, label, hash) => h('a', { href: hash, 'aria-current': key === current ? 'page' : null }, label);
   const counter = h('span', { class: 'segment-count' }, count || '');
   return {
     el: h('nav', { class: 'segmented-nav', 'aria-label': 'Workout' },
-      tab('workout', ['Workout', counter], workoutDay(date)), tab('exercises', 'Exercises', exercisesFor(date))),
+      tab('workout', ['Workout', counter], workoutDay(date)), tab('exercises', 'Exercises', exercisesFor(date)),
+      tab('history', 'History', historyFor(date))),
     setCount: (n) => (counter.textContent = n || ''),
   };
 }
@@ -524,6 +527,45 @@ export async function renderExercises(root, ctx, { date = null } = {}) {
     recentRow,
     search,
     list);
+}
+
+// ---- every workout ----------------------------------------------------------------
+
+const monthLabel = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+// "Sat, Nov 21" (the year is in the month heading above).
+const dayLabel = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+
+// Every workout, newest first under its month, as it went: how tired it felt,
+// each exercise's sets and the notes. The date opens the day to edit it.
+export async function renderHistory(root, ctx, { date = null } = {}) {
+  date = date || today();
+  workoutPane(ctx, { selected: date });
+  const [history, workout] = await Promise.all([ctx.api.workoutHistory(), ctx.api.workout(date)]);
+  if (ctx.stale()) return;
+
+  const day = (w) => h('section', { class: 'card wh-day' },
+    h('div', { class: 'wh-head' },
+      h('a', { class: 'wh-date', href: workoutDay(w.workout_date) }, dayLabel(w.workout_date)),
+      w.tiredness && h('span', { class: 'wh-tired' }, `${w.tiredness} ${TIREDNESS[w.tiredness - 1]}`)),
+    w.blocks.map((b) => h('p', { class: 'wh-block' },
+      h('a', { class: 'wh-name', href: exercisePage(b.exercise_id, date) }, blockName(b)),
+      h('span', { class: 'wh-sets' }, filledSets(b.sets).map((s) => formatSet(b.kind, s)).join(', ') || 'No sets filled in'))),
+    w.notes && h('p', { class: 'wh-notes' }, w.notes));
+
+  const nodes = [];
+  let month = null;
+  for (const w of history) {
+    if (monthLabel(w.workout_date) !== month) {
+      month = monthLabel(w.workout_date);
+      nodes.push(h('h2', { class: 'wh-month' }, month));
+    }
+    nodes.push(day(w));
+  }
+  root.replaceChildren(
+    subTabs('history', date, workout.blocks.length).el,
+    h('div', { class: 'panel-head' }, h('h1', {}, 'History'),
+      history.length > 0 && h('span', { class: 'muted' }, plural(history.length, 'workout'))),
+    history.length ? h('div', { class: 'wh-list' }, nodes) : h('div', { class: 'empty' }, 'No workouts yet.'));
 }
 
 // ---- an exercise and its progress -------------------------------------------------
